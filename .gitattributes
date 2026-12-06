@@ -1,0 +1,7 @@
+# License texts are kept byte for byte, line ends too: some are copies of the files of their
+# projects (Python's LICENSE.txt has mixed line ends), and the release package built from a commit
+# (tools/build_release.py) must hold the same bytes as the working folder on every computer.
+LICENSE -text
+THIRD_PARTY_NOTICES.md -text
+stitchcut/licenses/*.txt -text
+stitchcut/licenses/*.md -text

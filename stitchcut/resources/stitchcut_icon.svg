@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  StitchCut program icon.  Drawn by hand for this project (2026), no third-party artwork,
+  logo or font: a blue square, two groups of sound bars and a dashed seam between them
+  (the place where files are stitched together or cut apart).
+  Licence: the same as StitchCut itself (see LICENSE).
+  The .ico and .png files next to it are made from this file by tools/make_icon.py.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect x="8" y="8" width="240" height="240" rx="52" ry="52" fill="#2563eb"/>
+  <g fill="#ffffff">
+    <rect x="34" y="100" width="20" height="56" rx="10"/>
+    <rect x="64" y="64" width="20" height="128" rx="10"/>
+    <rect x="94" y="84" width="20" height="88" rx="10"/>
+  </g>
+  <g fill="#6ee7b7">
+    <rect x="142" y="72" width="20" height="112" rx="10"/>
+    <rect x="172" y="92" width="20" height="72" rx="10"/>
+    <rect x="202" y="108" width="20" height="40" rx="10"/>
+  </g>
+  <line x1="128" y1="40" x2="128" y2="216" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-dasharray="14 14"/>
+</svg>

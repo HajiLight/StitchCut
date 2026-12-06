@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stitchcut"
+version = "0.1.0"
+description = "Desktop application for merging audio files and batch cutting them, built on FFmpeg."
+readme = "README.md"
+authors = [
+    { name = "HajiLight" }
+]
+license = { text = "MIT" }
+requires-python = ">=3.11"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Topic :: Multimedia :: Sound/Audio :: Conversion",
+    "Topic :: Multimedia :: Video :: Conversion",
+]
+dependencies = [
+    # Only the Qt modules the program uses (QtCore, QtGui, QtWidgets, QtNetwork, QtSvg; the tests
+    # also QtTest): the PySide6 package would add Qt Addons, WebEngine and PDF (about 170 MB more).
+    # The version the tests run on (DOCUMENTED_VERSIONS in tools/release_files.py).  6.5 was tried in
+    # Stage 9: 871 of 2259 tests failed, no task could even start.
+    "PySide6_Essentials>=6.12.0",
+    # The tested version.  Before 4.8.0 platformdirs ignores WIN_PD_OVERRIDE_LOCAL_APPDATA, which the
+    # tests use to keep away from the real data folder (checked in Stage 9: 3.0.0 to 4.7.1).
+    "platformdirs>=4.13.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "coverage>=7.0",
+    # Builds StitchCut.exe (tools/build_release.py).  The same version as in THIRD_PARTY_NOTICES.md
+    # (DOCUMENTED_VERSIONS in tools/release_files.py); the build stops with another one.
+    "pyinstaller==6.22.3",
+]
+
+[project.gui-scripts]
+stitchcut = "stitchcut.__main__:main"
+
+[tool.setuptools]
+# In the .dist-info folder of the wheel.
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["stitchcut*"]
+
+[tool.setuptools.package-data]
+# License texts shown by the About window (stitchcut/licenses).
+"stitchcut.licenses" = ["*.txt", "*.md"]
+# The Polish texts (compiled from stitchcut_pl.ts by tools/sync_translations.py).
+"stitchcut.i18n" = ["*.qm"]
+# The icon of the windows.
+"stitchcut.resources" = ["*.ico"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = '-ra -q -m "not slow"'
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "timing: asserts a time limit; runs in every normal full run, may be left out only under coverage measurement (-m \"not slow and not timing\"), which makes the code several times slower",
+]
+
+# Coverage: see tools/coverage_qt_threads.py for the command.
+[tool.coverage.run]
+source = ["stitchcut"]
+branch = true
+parallel = true
+patch = ["subprocess"]  # child Python processes (python -m stitchcut) are measured too
+
+[tool.coverage.report]
+precision = 1
+skip_empty = true
