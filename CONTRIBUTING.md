@@ -18,7 +18,7 @@ Bug reports, suggestions and code changes are welcome. This file describes the r
 
 ## Development setup
 
-Needed: Windows (the only tested system), Python 3.11 or newer, FFmpeg 7.0 or newer with ffprobe on the `PATH`, and Git.
+Needed: Windows (the only tested system), Python 3.11 or newer, FFmpeg 7.0 or newer with ffprobe on the `PATH`, and Git. The tests run on Python 3.11.9 only; the program also started on 3.14.7 (through `uvx`). PySide6 comes as the `PySide6_Essentials` package, 6.12.0 or newer (6.5 failed the tests).
 
 ```bash
 git clone https://github.com/HajiLight/StitchCut.git
@@ -29,6 +29,63 @@ pip install -e .[dev]
 ```
 
 `[dev]` adds pytest, coverage and PyInstaller, which builds `StitchCut.exe` (`python tools/build_release.py`, see [Releases](#releases)).
+
+---
+
+## Repository layout
+
+```
+StitchCut/
+├── stitchcut/                     # The program
+│   ├── core/                      # Models and functions without Qt windows
+│   │   ├── audio_metadata.py      # Reading files with ffprobe, damaged samples
+│   │   ├── error_text.py          # One sentence for an error of the operating system
+│   │   ├── ffmpeg_version.py      # The FFmpeg version and the minimum it must have
+│   │   ├── filename_utils.py      # Sorting, name templates, known extensions
+│   │   ├── models.py              # Tasks, ranges, stream parameters
+│   │   ├── paths.py               # Data folder, network paths
+│   │   ├── process_utils.py       # Hidden child processes, work on the Qt thread pool
+│   │   ├── time_utils.py          # Times and range lines (also over 100 hours)
+│   │   └── wav_samples.py         # Samples of WAV files of every header kind
+│   ├── services/                  # Work without windows
+│   │   ├── audio_validator.py     # Check of every result
+│   │   ├── content_check.py       # Comparison of samples and packets with the sources
+│   │   ├── conversion_plan.py     # What a merge does to the sound
+│   │   ├── disk_space.py          # Free space before a task
+│   │   ├── ffmpeg_builder.py      # FFmpeg commands for merging and cutting
+│   │   ├── history_service.py     # history.json
+│   │   ├── os_utils.py            # Opening files and folders in Windows
+│   │   ├── process_runner.py      # Running FFmpeg with progress
+│   │   ├── queue_manager.py       # The queue and queue_state.json
+│   │   ├── single_instance.py     # Only one copy of the program per data folder
+│   │   └── workspace.py           # workspace.json: session and settings
+│   ├── ui/                        # Qt windows and tabs
+│   │   ├── main_window.py, merge_view.py, cut_view.py, queue_view.py,
+│   │   │   history_view.py, settings_view.py   # The main window and its tabs
+│   │   ├── about_dialog.py, conversion_plan_dialog.py, paste_ranges_dialog.py,
+│   │   │   welcome_dialog.py, error_display.py # Dialogs
+│   │   ├── layouts/               # Layouts without texts
+│   │   ├── table_columns.py       # Column widths of the tables
+│   │   └── theme.py               # Dark and light theme
+│   ├── i18n/                      # catalog.py (Polish texts), stitchcut_pl.ts, stitchcut_pl.qm
+│   ├── licenses/                  # License texts shown by the About window
+│   ├── resources/                 # Icons
+│   └── __main__.py, main.py       # Start of the program
+├── tools/
+│   ├── build_release.py           # Builds a release from a commit (PyInstaller, ZIP, SHA256SUMS.txt)
+│   ├── release_assets.py          # ZIP files and SHA256SUMS.txt of a release
+│   ├── release_files.py           # PACKAGE_CONTENTS.md of a build
+│   ├── qt_third_party_notices.py  # licenses/Qt-third-party.txt
+│   ├── sync_translations.py       # catalog.py -> stitchcut_pl.ts -> stitchcut_pl.qm
+│   ├── run_tests.py               # pytest with its real exit code in test_wynik.txt
+│   ├── coverage_qt_threads.py     # Coverage, also of Qt worker threads
+│   └── make_icon.py               # stitchcut.ico from the SVG icon
+├── tests/                         # Tests, one folder per function (see CONTRIBUTING.md)
+├── docs/                          # User guide, translating, details, package contents, images of the README
+├── run.bat                        # Start from source
+├── StitchCut.spec                 # PyInstaller settings
+└── pyproject.toml                 # Project, dependencies, pytest settings
+```
 
 ---
 
@@ -85,7 +142,26 @@ Shared helpers are in `tests/` itself: `conftest.py` (fixtures), `media_files.py
 
 ## Releases
 
-`python tools/build_release.py` makes the files of a GitHub release (README, "Building `StitchCut.exe`").
+### Building `StitchCut.exe`
+
+In the virtual environment, after `pip install -e .[dev]` (it installs PyInstaller 6.22.3, the version named in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)):
+
+```powershell
+python tools\build_release.py --dist-dir dist
+dist\StitchCut\StitchCut.exe
+```
+
+This builds the program folder from the working folder as it is, to try it out.
+
+A release is built only from a commit: the script stops when tracked files have changes that are not committed.
+
+```powershell
+python tools\build_release.py
+```
+
+It exports the commit into a temporary folder, builds it there and writes `StitchCut-<version>-windows-x64.zip`, the ZIP with the source code of Qt and `SHA256SUMS.txt` into `release\StitchCut-<version>-<commit>-<date>`. The commit and the date are also in `PACKAGE_CONTENTS.md` inside the ZIP and in the comment of the ZIP. The source archives of Qt must be in the folder `StitchCut-qt-sources-6.12.0` next to the repository; `python tools\release_assets.py --download ..\StitchCut-qt-sources-6.12.0` downloads them (about 75 MB). `python tools\build_release.py --wheel` builds the wheel of the commit and checks what is in it.
+
+### Rules of a release
 
 - **Slow tests first.** Run `python tools/run_tests.py -m slow` before every release: the standard suite leaves out the merges over 2 GiB and over 4 GiB.
 - **Only from a commit.** The script stops when tracked files have changes that are not committed. It builds an export of the commit, checks that every module in `StitchCut.exe` comes from that export and writes the commit and the date into the name of the output folder, into `PACKAGE_CONTENTS.md` and into the comment of the program ZIP.

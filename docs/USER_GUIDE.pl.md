@@ -62,7 +62,7 @@ Każde zadanie także odczytuje wersję FFmpeg, zanim ruszy. Przy wersji poniże
 - **Zachowanie przy starcie:** decyduje, co pokaże następny start: „Przywróć ostatnią sesję” (domyślnie), „Pokaż okno powitalne” albo „Czysty start (pusty obszar roboczy)”.
 - Gdy nie da się znaleźć FFmpeg, pasek u góry okna mówi „Nie znaleziono FFmpeg, więc scalanie i wycinanie nie zadziałają. Zainstaluj go poleceniem 'winget install Gyan.FFmpeg' w PowerShell i uruchom StitchCut ponownie albo wskaż jego pliki w Ustawieniach.”, z przyciskiem **Otwórz Ustawienia**. Pasek stanu mówi „Ostrzeżenie: Brak FFmpeg w zmiennej PATH lub ustawieniach”.
 - Naraz działa tylko jedna kopia StitchCut. Ponowne uruchomienie wysuwa na wierzch otwarte okno.
-- Ustawienia, sesja, kolejka, historia i dzienniki są w `%LOCALAPPDATA%\StitchCut\StitchCut`; [README](../README.pl.md#prywatność) wymienia każdy plik.
+- Ustawienia, sesja, kolejka, historia i dzienniki są w `%LOCALAPPDATA%\StitchCut\StitchCut`; [szczegóły](DETAILS.pl.md#prywatność) wymieniają każdy plik.
 
 Pierwsze zadanie: w **Scalanie** dodaj dwa lub więcej plików przyciskiem **Dodaj pliki...** (Ctrl+O) albo przeciągając je na listę (przy „Kolejność ręczna / dodania”, domyślnej w **Sortuj według:**, pliki dodane naraz trafiają za te już obecne, w kolejności nazw; pozostałe tryby układają od nowa całą listę: według nazw, daty w nazwie pliku albo czasu modyfikacji), wybierz folder wyników i kliknij **Scal teraz** (Ctrl+Enter). W **Wycinanie** wybierz plik źródłowy, wpisz początek i koniec albo wklej listę zakresów przyciskiem **Wklej listę zakresów...**, wybierz formaty i kliknij **Wytnij teraz**. Zadania wykonują się w zakładce **Kolejka**; zakończone są w **Historia**.
 

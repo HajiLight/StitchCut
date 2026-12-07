@@ -52,4 +52,4 @@ The first public release.
 - Works offline: no network connections, no telemetry. Data in `%LOCALAPPDATA%\StitchCut\StitchCut`.
 - Release package with license texts, third-party notices, the list of its files with SHA-256 checksums, and the source code of Qt and PySide6 as a separate release asset.
 
-The [README](README.md#known-limitations) lists the known limitations of this version.
+[StitchCut in detail](docs/DETAILS.md#known-limitations) lists the known limitations.

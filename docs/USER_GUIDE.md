@@ -62,7 +62,7 @@ Every task also reads the FFmpeg version before it starts. With a version below 
 - **Startup Behavior:** decides what the next start shows: "Restore last session" (the default), "Show welcome start dialog" or "Clean start (empty workspace)".
 - When FFmpeg cannot be found, a bar at the top of the window says "FFmpeg was not found, so merging and cutting will not work. Install it by running 'winget install Gyan.FFmpeg' in PowerShell and restart StitchCut, or set the paths to its files in Settings.", with the button **Open Settings**. The status bar says "Warning: FFmpeg is missing from PATH or settings".
 - Only one copy of StitchCut runs at a time. Starting it again brings the open window forward.
-- Settings, the session, the queue, the history and the logs are kept in `%LOCALAPPDATA%\StitchCut\StitchCut`; the [README](../README.md#privacy) lists every file.
+- Settings, the session, the queue, the history and the logs are kept in `%LOCALAPPDATA%\StitchCut\StitchCut`; the [details](DETAILS.md#privacy) list every file.
 
 A first task: in **Merge**, add two or more files with **Add Files...** (Ctrl+O) or by dragging them into the list (with "Manual / Drop Order", the default of **Sort By:**, files added together go after those already there, in name order; the other modes sort the whole list again: by name, by the date in the file name, or by modification time), choose the output folder and click **Merge Now** (Ctrl+Enter). In **Cut**, choose a source file, type a start and an end or paste a list of ranges with **Paste Range List...**, choose the formats and click **Cut Now**. Tasks run in the **Queue** tab; finished ones are in **History**.
 
