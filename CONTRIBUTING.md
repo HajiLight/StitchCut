@@ -64,6 +64,7 @@ StitchCut/
 │   │   │   history_view.py, settings_view.py   # The main window and its tabs
 │   │   ├── about_dialog.py, conversion_plan_dialog.py, paste_ranges_dialog.py,
 │   │   │   welcome_dialog.py, error_display.py # Dialogs
+│   │   ├── drop_down.py           # Drop-down list the mouse wheel does not change
 │   │   ├── layouts/               # Layouts without texts
 │   │   ├── table_columns.py       # Column widths of the tables
 │   │   └── theme.py               # Dark and light theme

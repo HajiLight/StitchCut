@@ -79,7 +79,7 @@ def _check_the_message(view, language: str, format_words: str = "MP3") -> None:
     sentence, where, foreign = SENTENCES[language]
     assert sentence.replace("MP3", format_words) in shown, shown
     # The whole sentence, with what to do, fits in the status line (not cut with "…").
-    assert shown.endswith(where) and "winget install Gyan.FFmpeg" in shown, shown
+    assert shown.endswith(where) and "winget install Gyan.FFmpeg --source winget" in shown, shown
     assert foreign not in shown, shown
     assert "\n" not in shown and "exit code" not in shown
     # The details stay as they were: FFmpeg's own lines.

@@ -8,7 +8,6 @@ from typing import Callable
 
 from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtWidgets import (
-    QComboBox,
     QDialog,
     QHBoxLayout,
     QHeaderView,
@@ -40,6 +39,7 @@ from stitchcut.core.time_utils import (
     parse_range_lines,
 )
 from stitchcut.i18n.catalog import format_range_count, with_visible_ampersand
+from stitchcut.ui.drop_down import DropDownList
 from stitchcut.ui.theme import set_tone, tone_color
 
 logger = logging.getLogger(__name__)
@@ -137,7 +137,7 @@ class PasteRangesDialog(QDialog):
         self.layout_preview_header.addStretch()
 
         self.lbl_template = QLabel("Naming Template:")
-        self.combo_template = QComboBox()
+        self.combo_template = DropDownList()
         self.lbl_template.setBuddy(self.combo_template)  # the label is the name a screen reader reads
         self.combo_template.addItem("Default (with label: {index}_{label}_{start}-{end}, without: {source}_{start}-{end})", "auto")
         self.combo_template.addItem("{source}_{start}-{end}", "{source}_{start}-{end}")

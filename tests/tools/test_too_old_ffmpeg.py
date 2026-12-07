@@ -33,11 +33,11 @@ GIT_BANNER = "ffmpeg version N-118000-g1234abcd Copyright (c) 2000-2026 the FFmp
 TOO_OLD = {
     "en": (
         "This FFmpeg is version 6.1.1, and StitchCut needs FFmpeg 7.0 or newer, so nothing was started. "
-        "Install a newer FFmpeg ('winget install Gyan.FFmpeg') or set its path in Settings."
+        "Install a newer FFmpeg ('winget install Gyan.FFmpeg --source winget') or set its path in Settings."
     ),
     "pl": (
         "Ten FFmpeg ma wersję 6.1.1, a StitchCut potrzebuje FFmpeg 7.0 lub nowszego, więc nic nie zostało uruchomione. "
-        "Zainstaluj nowszy FFmpeg ('winget install Gyan.FFmpeg') albo wskaż jego plik w Ustawieniach."
+        "Zainstaluj nowszy FFmpeg ('winget install Gyan.FFmpeg --source winget') albo wskaż jego plik w Ustawieniach."
     ),
 }
 SETTINGS_TOO_OLD = {

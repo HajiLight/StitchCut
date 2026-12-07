@@ -1,6 +1,6 @@
 # StitchCut package contents
 
-This copy is the list of the release build of StitchCut 0.1.1: the commit "StitchCut 0.1.1" of this
+This copy is the list of the release build of StitchCut 0.1.2: the commit "StitchCut 0.1.2" of this
 repository, built 2026-12-07 with Python 3.11.9, PySide6 6.12.0 and PyInstaller 6.22.3. Two files hold
 the time of their build, so their checksums differ in every build: `StitchCut.exe` and
 `_internal/base_library.zip`. Every build writes its own PACKAGE_CONTENTS.md next to StitchCut.exe;
@@ -8,7 +8,7 @@ that one is the list of the files you have.
 
 
 Every file of the release folder, with the part of THIRD_PARTY_NOTICES.md it belongs to.
-Made by tools/release_files.py when the package is built (the commit "StitchCut 0.1.1" of this
+Made by tools/release_files.py when the package is built (the commit "StitchCut 0.1.2" of this
 repository, built 2026-12-07).
 "Version info" is what the file itself says (Windows version resource); the other columns come from
 PACKAGE_PARTS in tools/release_files.py, where the evidence of each part is named.
@@ -16,7 +16,7 @@ PACKAGE_PARTS in tools/release_files.py, where the evidence of each part is name
 | File | Bytes | SHA-256 (first 16) | Part | Version info in the file | License | Evidence |
 |---|---:|---|---|---|---|---|
 | `LICENSE.txt` | 1066 | `58b7ea0234a1da25` | License texts and notices | - | the license of each text | - |
-| `StitchCut.exe` | 2913363 | `5737a48ea156b497` | StitchCut.exe: PyInstaller bootloader with the program in it | - | bootloader: GPL-2.0-or-later WITH Bootloader-exception; PyInstaller loader modules: the same; PyInstaller run-time hooks pyi_rth_*, _pyi_rth_utils: Apache-2.0; inside also: StitchCut (MIT), Python 3.11.9 standard library (PSF-2.0), platformdirs (MIT), Python modules of PySide6 and shiboken6 (LGPL-3.0-only) | COPYING.txt of the pyinstaller wheel (dist-info/licenses) |
+| `StitchCut.exe` | 2916247 | `337a29855b8a6aff` | StitchCut.exe: PyInstaller bootloader with the program in it | - | bootloader: GPL-2.0-or-later WITH Bootloader-exception; PyInstaller loader modules: the same; PyInstaller run-time hooks pyi_rth_*, _pyi_rth_utils: Apache-2.0; inside also: StitchCut (MIT), Python 3.11.9 standard library (PSF-2.0), platformdirs (MIT), Python modules of PySide6 and shiboken6 (LGPL-3.0-only) | COPYING.txt of the pyinstaller wheel (dist-info/licenses) |
 | `THIRD_PARTY_NOTICES.md` | 11941 | `1010fb55a2590de1` | License texts and notices | - | the license of each text | - |
 | `_internal/PySide6/MSVCP140.dll` | 549176 | `f6f1d55bfd640278` | Microsoft Visual C++ runtime (copy from the PySide6 and shiboken6 wheels) | Microsoft® Visual Studio® 14.44.35211.0 | Microsoft Distributable Code | PE version info |
 | `_internal/PySide6/MSVCP140_1.dll` | 27448 | `2be87527c41e1ba8` | Microsoft Visual C++ runtime (copy from the PySide6 and shiboken6 wheels) | Microsoft® Visual Studio® 14.44.35211.0 | Microsoft Distributable Code | PE version info |
@@ -59,7 +59,7 @@ PACKAGE_PARTS in tools/release_files.py, where the evidence of each part is name
 | `_internal/_socket.pyd` | 79640 | `a19e3c7c03ef1b56` | Python 3.11.9 interpreter and extension modules | Python 3.11.9 | PSF-2.0; python311.dll contains zlib 1.3.1 (zlib license); _bz2.pyd bzip2 1.0.8 (bzip2 license); pyexpat.pyd expat 2.6.0 (MIT); _decimal.pyd libmpdec 2.5.1 (BSD-2-Clause); _lzma.pyd liblzma (version not stated in the file, license not listed by Python); _ctypes.pyd uses libffi-8.dll | PE version info; zlib.ZLIB_RUNTIME_VERSION, pyexpat.EXPAT_VERSION, decimal.__libmpdec_version__ of the same Python |
 | `_internal/_ssl.pyd` | 178456 | `ba5388d6a6557d43` | Python 3.11.9 interpreter and extension modules | Python 3.11.9 | PSF-2.0; python311.dll contains zlib 1.3.1 (zlib license); _bz2.pyd bzip2 1.0.8 (bzip2 license); pyexpat.pyd expat 2.6.0 (MIT); _decimal.pyd libmpdec 2.5.1 (BSD-2-Clause); _lzma.pyd liblzma (version not stated in the file, license not listed by Python); _ctypes.pyd uses libffi-8.dll | PE version info; zlib.ZLIB_RUNTIME_VERSION, pyexpat.EXPAT_VERSION, decimal.__libmpdec_version__ of the same Python |
 | `_internal/_uuid.pyd` | 25368 | `e6aa7f1637e21125` | Python 3.11.9 interpreter and extension modules | Python 3.11.9 | PSF-2.0; python311.dll contains zlib 1.3.1 (zlib license); _bz2.pyd bzip2 1.0.8 (bzip2 license); pyexpat.pyd expat 2.6.0 (MIT); _decimal.pyd libmpdec 2.5.1 (BSD-2-Clause); _lzma.pyd liblzma (version not stated in the file, license not listed by Python); _ctypes.pyd uses libffi-8.dll | PE version info; zlib.ZLIB_RUNTIME_VERSION, pyexpat.EXPAT_VERSION, decimal.__libmpdec_version__ of the same Python |
-| `_internal/base_library.zip` | 1443565 | `89d878c0fdc150a4` | Python 3.11.9 standard library (compiled) | - | PSF-2.0 | LICENSE.txt of the Python installation |
+| `_internal/base_library.zip` | 1443565 | `15d1d25d164dd12d` | Python 3.11.9 standard library (compiled) | - | PSF-2.0 | LICENSE.txt of the Python installation |
 | `_internal/libcrypto-3.dll` | 5191960 | `05fe080eab7fc535` | OpenSSL (used by Python modules _ssl and _hashlib) | The OpenSSL Toolkit 3.0.13 | Apache-2.0 | PE version info; ssl.OPENSSL_VERSION |
 | `_internal/libffi-8.dll` | 39696 | `eff52743773eb550` | libffi (used by Python module _ctypes) | - | MIT | LICENSE.txt of the Python installation |
 | `_internal/libssl-3.dll` | 787224 | `2e9fbcd8f7fdc13a` | OpenSSL (used by Python modules _ssl and _hashlib) | The OpenSSL Toolkit 3.0.13 | Apache-2.0 | PE version info; ssl.OPENSSL_VERSION |
@@ -72,7 +72,7 @@ PACKAGE_PARTS in tools/release_files.py, where the evidence of each part is name
 | `_internal/shiboken6/VCRUNTIME140.dll` | 116024 | `e7be9112ee9a5b9f` | Microsoft Visual C++ runtime (copy from the PySide6 and shiboken6 wheels) | Microsoft® Visual Studio® 14.44.35211.0 | Microsoft Distributable Code | PE version info |
 | `_internal/shiboken6/VCRUNTIME140_1.dll` | 41272 | `f02cd4a862b85a9a` | Microsoft Visual C++ runtime (copy from the PySide6 and shiboken6 wheels) | Microsoft® Visual Studio® 14.44.35211.0 | Microsoft Distributable Code | PE version info |
 | `_internal/shiboken6/shiboken6.abi3.dll` | 399672 | `07c318c02be5a3a9` | shiboken6 | - | LGPL-3.0-only (Qt offers LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only; StitchCut uses it under LGPLv3) | License field of the wheel METADATA |
-| `_internal/stitchcut/i18n/stitchcut_pl.qm` | 61019 | `bddc542491204fa8` | StitchCut (translations, icon, license texts) | - | MIT | LICENSE, pyproject.toml |
+| `_internal/stitchcut/i18n/stitchcut_pl.qm` | 61115 | `84b2c6aa978b2305` | StitchCut (translations, icon, license texts) | - | MIT | LICENSE, pyproject.toml |
 | `_internal/stitchcut/licenses/GPL-3.0.txt` | 35147 | `8ceb4b9ee5adedde` | StitchCut (translations, icon, license texts) | - | MIT | LICENSE, pyproject.toml |
 | `_internal/stitchcut/licenses/LGPL-3.0.txt` | 7639 | `a853c2ffec170578` | StitchCut (translations, icon, license texts) | - | MIT | LICENSE, pyproject.toml |
 | `_internal/stitchcut/licenses/LICENSE.txt` | 1066 | `58b7ea0234a1da25` | StitchCut (translations, icon, license texts) | - | MIT | LICENSE, pyproject.toml |

@@ -9,7 +9,6 @@ import shutil
 from PySide6.QtCore import QEvent, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QFileDialog,
     QFrame,
     QGridLayout,
@@ -28,6 +27,7 @@ from stitchcut.core.ffmpeg_version import format_version, is_too_old, minimum_ve
 from stitchcut.core.process_utils import run_process
 from stitchcut.i18n.catalog import with_visible_ampersand
 from stitchcut.services.workspace import AppSettings
+from stitchcut.ui.drop_down import DropDownList
 from stitchcut.ui.theme import set_tone
 
 logger = logging.getLogger(__name__)
@@ -76,20 +76,20 @@ class SettingsView(QWidget):
         self.layout_general.setVerticalSpacing(12)
 
         self.lbl_language = QLabel("Language:")
-        self.combo_language = QComboBox()
+        self.combo_language = DropDownList()
         self.combo_language.setMinimumWidth(240)
         self.combo_language.addItem("English", "en")
         self.combo_language.addItem("Polski", "pl")
         self.combo_lang = self.combo_language
 
         self.lbl_theme = QLabel("Theme:")
-        self.combo_theme = QComboBox()
+        self.combo_theme = DropDownList()
         self.combo_theme.setMinimumWidth(240)
         self.combo_theme.addItem("Dark", "dark")
         self.combo_theme.addItem("Light", "light")
 
         self.lbl_startup = QLabel("Startup Behavior:")
-        self.combo_startup = QComboBox()
+        self.combo_startup = DropDownList()
         self.combo_startup.setMinimumWidth(240)
         self.combo_startup.addItem("Restore last session", "restore_session")
         self.combo_startup.addItem("Show welcome start dialog", "ask_welcome")
@@ -367,5 +367,5 @@ class SettingsView(QWidget):
         self.btn_test_tools.setText(with_visible_ampersand(tr_test))
         self.lbl_install_title.setText(self.tr("FFmpeg installation instructions:"))
         self.lbl_install_instructions.setText(
-            self.tr("Run 'winget install Gyan.FFmpeg' in PowerShell, or download FFmpeg from ffmpeg.org.")
+            self.tr("Run 'winget install Gyan.FFmpeg --source winget' in PowerShell, or download FFmpeg from ffmpeg.org.")
         )

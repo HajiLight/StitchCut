@@ -32,11 +32,11 @@ _VERSION_LINE = re.compile(r"^ffmpeg version n?(\d+)\.(\d+)(?:\.(\d+))?(?![\d.])
 _TOO_OLD = {
     "pl": (
         "Ten FFmpeg ma wersję {0}, a StitchCut potrzebuje FFmpeg {1} lub nowszego, więc nic nie zostało uruchomione. "
-        "Zainstaluj nowszy FFmpeg ('winget install Gyan.FFmpeg') albo wskaż jego plik w Ustawieniach."
+        "Zainstaluj nowszy FFmpeg ('winget install Gyan.FFmpeg --source winget') albo wskaż jego plik w Ustawieniach."
     ),
     "en": (
         "This FFmpeg is version {0}, and StitchCut needs FFmpeg {1} or newer, so nothing was started. "
-        "Install a newer FFmpeg ('winget install Gyan.FFmpeg') or set its path in Settings."
+        "Install a newer FFmpeg ('winget install Gyan.FFmpeg --source winget') or set its path in Settings."
     ),
 }
 

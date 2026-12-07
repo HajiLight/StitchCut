@@ -1009,8 +1009,8 @@
     </message>
     <message>
         <location filename="../ui/main_window.py" line="519" />
-        <source>FFmpeg was not found, so merging and cutting will not work. Install it by running 'winget install Gyan.FFmpeg' in PowerShell and restart StitchCut, or set the paths to its files in Settings.</source>
-        <translation>Nie znaleziono FFmpeg, więc scalanie i wycinanie nie zadziałają. Zainstaluj go poleceniem 'winget install Gyan.FFmpeg' w PowerShell i uruchom StitchCut ponownie albo wskaż jego pliki w Ustawieniach.</translation>
+        <source>FFmpeg was not found, so merging and cutting will not work. Install it by running 'winget install Gyan.FFmpeg --source winget' in PowerShell and restart StitchCut, or set the paths to its files in Settings.</source>
+        <translation>Nie znaleziono FFmpeg, więc scalanie i wycinanie nie zadziałają. Zainstaluj go poleceniem 'winget install Gyan.FFmpeg --source winget' w PowerShell i uruchom StitchCut ponownie albo wskaż jego pliki w Ustawieniach.</translation>
     </message>
     <message>
         <location filename="../ui/main_window.py" line="525" />
@@ -2290,8 +2290,8 @@
     </message>
     <message>
         <location filename="../ui/settings_view.py" line="370" />
-        <source>Run 'winget install Gyan.FFmpeg' in PowerShell, or download FFmpeg from ffmpeg.org.</source>
-        <translation>Wpisz w PowerShell 'winget install Gyan.FFmpeg' albo pobierz FFmpeg z ffmpeg.org.</translation>
+        <source>Run 'winget install Gyan.FFmpeg --source winget' in PowerShell, or download FFmpeg from ffmpeg.org.</source>
+        <translation>Wpisz w PowerShell 'winget install Gyan.FFmpeg --source winget' albo pobierz FFmpeg z ffmpeg.org.</translation>
     </message>
 </context>
 <context>

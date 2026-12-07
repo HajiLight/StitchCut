@@ -10,7 +10,6 @@ from PySide6.QtCore import QEvent, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QFileDialog,
     QFrame,
     QGridLayout,
@@ -83,6 +82,7 @@ from stitchcut.services.conversion_plan import (
 )
 from stitchcut.services.ffmpeg_builder import film_original_encoding, film_original_keeps_no_silence, film_silence
 from stitchcut.services.queue_manager import QueueManager
+from stitchcut.ui.drop_down import DropDownList
 from stitchcut.ui.error_display import (
     announce,
     OPEN_ERRORS,
@@ -280,7 +280,7 @@ class CutView(QWidget):
         # Profile parameters (MP3 & AAC)
         self.layout_profiles = FlowLayout()
         self.lbl_mp3_bitrate = QLabel("MP3 Bitrate:")
-        self.combo_mp3_bitrate = QComboBox()
+        self.combo_mp3_bitrate = DropDownList()
         for b in [128, 192, 256, 320]:
             self.combo_mp3_bitrate.addItem(f"{b} kbps", b)
         self.combo_mp3_bitrate.setCurrentIndex(1)  # 192
@@ -288,13 +288,13 @@ class CutView(QWidget):
         self.chk_mp3_vbr = QCheckBox("VBR (Variable Bitrate)")
 
         self.lbl_mp3_channels = QLabel("MP3 Channels:")
-        self.combo_mp3_channels = QComboBox()
+        self.combo_mp3_channels = DropDownList()
         self.combo_mp3_channels.addItem("Original Channels", "original")
         self.combo_mp3_channels.addItem("Stereo", "stereo")
         self.combo_mp3_channels.addItem("Mono", "mono")
 
         self.lbl_aac_bitrate = QLabel("AAC Bitrate:")
-        self.combo_aac_bitrate = QComboBox()
+        self.combo_aac_bitrate = DropDownList()
         for b in [96, 128, 192, 256]:
             self.combo_aac_bitrate.addItem(f"{b} kbps", b)
         self.combo_aac_bitrate.setCurrentIndex(2)  # 192
@@ -315,7 +315,7 @@ class CutView(QWidget):
         # Template row
         self.layout_template = FlowLayout()
         self.lbl_cut_template = QLabel("Cut Naming Template:")
-        self.combo_cut_template = QComboBox()
+        self.combo_cut_template = DropDownList()
         self.combo_cut_template.addItem("{source}_{start}-{end}", "{source}_{start}-{end}")
         self.combo_cut_template.addItem("{index}_{label}_{start}-{end}", "{index}_{label}_{start}-{end}")
         self.combo_cut_template.addItem("{label}_{start}-{end}", "{label}_{start}-{end}")

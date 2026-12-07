@@ -21,10 +21,12 @@ StitchCut wykonuje całą pracę na dźwięku przez FFmpeg, a pliki odczytuje pr
 Otwórz PowerShell i uruchom:
 
 ```powershell
-winget install Gyan.FFmpeg
+winget install Gyan.FFmpeg --source winget
 ```
 
 To instaluje kompilację „full” wydania z gyan.dev i umieszcza `ffmpeg` i `ffprobe` w systemowej ścieżce `PATH`. Potem uruchom StitchCut ponownie: program, który już jest otwarty, nie widzi nowej `PATH`.
+
+Nie pomijaj `--source winget`: bez tego starszy winget ze świeżo zainstalowanego Windows 11 może się zatrzymać na błędzie certyfikatu źródła Microsoft Store. Jeśli Windows nie zna polecenia `winget`, użyj sposobu B.
 
 ### Sposób B: pobranie kompilacji
 
@@ -52,7 +54,7 @@ Co może pokazać test:
 | „Test nie powiódł się: nie można uruchomić FFmpeg albo FFprobe. Sprawdź ścieżki powyżej albo zainstaluj FFmpeg zgodnie z opisem poniżej.” | Ścieżka jest zła albo FFmpeg nie jest zainstalowany. |
 | „Test nie powiódł się: FFmpeg albo FFprobe nie działa poprawnie (kody wyjścia: ffmpeg {0}, ffprobe {1}).” | Program się uruchomił, ale zakończył się błędem: plik to raczej nie FFmpeg albo kompilacja jest uszkodzona. |
 
-Każde zadanie także odczytuje wersję FFmpeg, zanim ruszy. Przy wersji poniżej 7.0 zadanie zatrzymuje się, zanim FFmpeg je dostanie, z komunikatem „Ten FFmpeg ma wersję 6.1.1, a StitchCut potrzebuje FFmpeg 7.0 lub nowszego, więc nic nie zostało uruchomione. Zainstaluj nowszy FFmpeg ('winget install Gyan.FFmpeg') albo wskaż jego plik w Ustawieniach.” (ze znalezioną wersją).
+Każde zadanie także odczytuje wersję FFmpeg, zanim ruszy. Przy wersji poniżej 7.0 zadanie zatrzymuje się, zanim FFmpeg je dostanie, z komunikatem „Ten FFmpeg ma wersję 6.1.1, a StitchCut potrzebuje FFmpeg 7.0 lub nowszego, więc nic nie zostało uruchomione. Zainstaluj nowszy FFmpeg ('winget install Gyan.FFmpeg --source winget') albo wskaż jego plik w Ustawieniach.” (ze znalezioną wersją).
 
 ---
 
@@ -60,7 +62,7 @@ Każde zadanie także odczytuje wersję FFmpeg, zanim ruszy. Przy wersji poniże
 
 - Program startuje po angielsku, z ciemnym motywem. **Settings → Language:** (Ustawienia → Język:) od razu przełącza na Polski; **Motyw:** przełącza na jasny.
 - **Zachowanie przy starcie:** decyduje, co pokaże następny start: „Przywróć ostatnią sesję” (domyślnie), „Pokaż okno powitalne” albo „Czysty start (pusty obszar roboczy)”.
-- Gdy nie da się znaleźć FFmpeg, pasek u góry okna mówi „Nie znaleziono FFmpeg, więc scalanie i wycinanie nie zadziałają. Zainstaluj go poleceniem 'winget install Gyan.FFmpeg' w PowerShell i uruchom StitchCut ponownie albo wskaż jego pliki w Ustawieniach.”, z przyciskiem **Otwórz Ustawienia**. Pasek stanu mówi „Ostrzeżenie: Brak FFmpeg w zmiennej PATH lub ustawieniach”.
+- Gdy nie da się znaleźć FFmpeg, pasek u góry okna mówi „Nie znaleziono FFmpeg, więc scalanie i wycinanie nie zadziałają. Zainstaluj go poleceniem 'winget install Gyan.FFmpeg --source winget' w PowerShell i uruchom StitchCut ponownie albo wskaż jego pliki w Ustawieniach.”, z przyciskiem **Otwórz Ustawienia**. Pasek stanu mówi „Ostrzeżenie: Brak FFmpeg w zmiennej PATH lub ustawieniach”.
 - Naraz działa tylko jedna kopia StitchCut. Ponowne uruchomienie wysuwa na wierzch otwarte okno.
 - Ustawienia, sesja, kolejka, historia i dzienniki są w `%LOCALAPPDATA%\StitchCut\StitchCut`; [szczegóły](DETAILS.pl.md#prywatność) wymieniają każdy plik.
 
@@ -86,13 +88,13 @@ Co zrobić: popraw ścieżkę albo wyczyść pole, żeby StitchCut użył FFmpeg
 
 ### FFmpeg nie ma kodera formatu
 
-- „Ten FFmpeg nie ma kodera {0}, więc nic nie zostało zapisane. Zainstaluj pełny FFmpeg ('winget install Gyan.FFmpeg') albo wskaż jego plik w Ustawieniach.”
+- „Ten FFmpeg nie ma kodera {0}, więc nic nie zostało zapisane. Zainstaluj pełny FFmpeg ('winget install Gyan.FFmpeg --source winget') albo wskaż jego plik w Ustawieniach.”
 
 Co zrobić: niektóre kompilacje FFmpeg pomijają `libmp3lame` (MP3), `libopus` (OPUS) albo `libvorbis` (OGG). Zainstaluj kompilację, która je ma (część 2), albo wybierz inny format. `ffmpeg -encoders` wypisuje kodery Twojego FFmpeg.
 
 ### FFmpeg jest za stary
 
-- „Ten FFmpeg ma wersję {0}, a StitchCut potrzebuje FFmpeg 7.0 lub nowszego, więc nic nie zostało uruchomione. Zainstaluj nowszy FFmpeg ('winget install Gyan.FFmpeg') albo wskaż jego plik w Ustawieniach.”
+- „Ten FFmpeg ma wersję {0}, a StitchCut potrzebuje FFmpeg 7.0 lub nowszego, więc nic nie zostało uruchomione. Zainstaluj nowszy FFmpeg ('winget install Gyan.FFmpeg --source winget') albo wskaż jego plik w Ustawieniach.”
 
 Co zrobić: zainstaluj FFmpeg 7.0 lub nowszy. Jeśli zainstalowanych jest kilka kopii, wskaż w Ustawieniach ścieżkę do nowszej: starsza kopia może być pierwsza w `PATH`.
 

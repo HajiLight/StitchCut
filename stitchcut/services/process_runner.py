@@ -88,7 +88,7 @@ _MAX_NAME_ATTEMPTS = 100
 # Short: the status line shows at most 220 characters, together with the name of the result.
 TEXT_NO_ENCODER = (
     "This FFmpeg has no {0} encoder, so nothing was saved. "
-    "Install the full FFmpeg ('winget install Gyan.FFmpeg') or set its path in Settings."
+    "Install the full FFmpeg ('winget install Gyan.FFmpeg --source winget') or set its path in Settings."
 )
 # The exact lines of FFmpeg 9 (fftools): "[aost#0:0 @ ...] Unknown encoder 'libmp3lame'"
 # and "Error opening output files: Encoder not found".  Only these two are recognised.

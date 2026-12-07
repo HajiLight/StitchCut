@@ -2,6 +2,17 @@
 
 All notable changes of StitchCut are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.1.2 (2026-12-07)
+
+### Changed
+
+- Cuts from large WAV files are checked much faster. The check now goes straight to the place of the cut instead of reading the source from its beginning, and still compares every sample. Ten seconds from the end of a 200 GB file: under a second instead of 17 minutes.
+
+### Fixed
+
+- The mouse wheel no longer changes a drop-down list under the pointer. Scrolling a tab could pick another file name template, format or bitrate unnoticed, and the program remembered it.
+- The command for installing FFmpeg, in the program and in the guides, is now `winget install Gyan.FFmpeg --source winget`. Without the last part, the older winget of a freshly installed Windows 11 stopped with a certificate error.
+
 ## 0.1.1 (2026-12-07)
 
 ### Fixed

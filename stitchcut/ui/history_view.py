@@ -6,7 +6,6 @@ import logging
 
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtWidgets import (
-    QComboBox,
     QDialog,
     QHBoxLayout,
     QHeaderView,
@@ -26,6 +25,7 @@ from stitchcut.core.paths import quick_exists
 from stitchcut.i18n.catalog import format_file_count, format_verification_badge, with_visible_ampersand
 from stitchcut.services.history_service import HistoryEntry, HistoryService
 from stitchcut.services.os_utils import open_file_with_default_app, show_in_file_manager
+from stitchcut.ui.drop_down import DropDownList
 from stitchcut.ui.error_display import OPEN_ERRORS, warn_could_not_open
 from stitchcut.ui.table_columns import fit_columns
 from stitchcut.ui.theme import tone_color
@@ -62,14 +62,14 @@ class HistoryView(QWidget):
         self.txt_search.setPlaceholderText(self.tr("Search history..."))
         self.txt_search.setClearButtonEnabled(True)
 
-        self.combo_status_filter = QComboBox()
+        self.combo_status_filter = DropDownList()
         self.combo_status_filter.addItem("All Statuses", None)
         self.combo_status_filter.addItem("Completed", TaskStatus.COMPLETED)
         self.combo_status_filter.addItem("Failed", TaskStatus.FAILED)
         self.combo_status_filter.addItem("Cancelled", TaskStatus.CANCELLED)
         self.combo_status_filter.addItem("Interrupted", TaskStatus.INTERRUPTED)
 
-        self.combo_type_filter = QComboBox()
+        self.combo_type_filter = DropDownList()
         self.combo_type_filter.addItem("All Types", None)
         self.combo_type_filter.addItem("Merge", TaskType.MERGE)
         self.combo_type_filter.addItem("Cut", TaskType.CUT)

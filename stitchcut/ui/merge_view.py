@@ -76,6 +76,7 @@ from stitchcut.services.os_utils import open_file_with_default_app, show_in_file
 from stitchcut.services.queue_manager import QueueManager
 from stitchcut.services.workspace import AppSettings
 from stitchcut.ui.conversion_plan_dialog import ConversionPlanDialog
+from stitchcut.ui.drop_down import DropDownList
 from stitchcut.ui.error_display import (
     announce,
     error_details,
@@ -205,7 +206,7 @@ class MergeView(QWidget):
         self.layout_table_tools.addWidget(self.btn_clear)
 
         self.lbl_sort_by = QLabel("Sort By:")
-        self.combo_sort = QComboBox()
+        self.combo_sort = DropDownList()
         self.combo_sort.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.combo_sort.setMinimumWidth(210)
         self.combo_sort.addItem("Manual / Drop Order", "manual")
@@ -261,7 +262,7 @@ class MergeView(QWidget):
         # Template row
         self.layout_template = FlowLayout(spacing=6)
         self.lbl_template = QLabel("Output Naming Template:")
-        self.combo_template = QComboBox()
+        self.combo_template = DropDownList()
         self.combo_template.addItem("Date Range ({first_date_dmy}-{last_date_dmy})", "{first_date_dmy}-{last_date_dmy}")
         self.combo_template.addItem("First File ({first_stem}_merged)", "{first_stem}_merged")
         self.combo_template.addItem("Folder Name ({folder_name}_{today})", "{folder_name}_{today}")
@@ -288,7 +289,7 @@ class MergeView(QWidget):
         set_tone(self.lbl_preview, "accent", "font-weight: bold;")
 
         self.lbl_target_format_title = QLabel("Target Format:")
-        self.combo_target_format = QComboBox()
+        self.combo_target_format = DropDownList()
         self.combo_target_format.addItem("Auto / Original format", "auto")
         self.combo_target_format.addItem("FLAC (Lossless)", "flac")
         self.combo_target_format.addItem("WAV (PCM)", "wav")

@@ -199,7 +199,7 @@ def test_start_without_ffmpeg_shows_instructions_and_a_way_to_settings(tmp_path,
     window = _window(tmp_path, "pl")
 
     assert window.banner_tools_missing.isVisible()
-    assert "winget install Gyan.FFmpeg" in window.lbl_tools_missing.text()
+    assert "winget install Gyan.FFmpeg --source winget" in window.lbl_tools_missing.text()
     assert "Nie znaleziono FFmpeg" in window.lbl_tools_missing.text()
 
     window.btn_open_settings.click()

@@ -698,7 +698,7 @@ class MainWindow(QMainWindow):
             self.lbl_tools_missing.setText(
                 self.tr(
                     "FFmpeg was not found, so merging and cutting will not work. "
-                    "Install it by running 'winget install Gyan.FFmpeg' in PowerShell and restart StitchCut, "
+                    "Install it by running 'winget install Gyan.FFmpeg --source winget' in PowerShell and restart StitchCut, "
                     "or set the paths to its files in Settings."
                 )
             )

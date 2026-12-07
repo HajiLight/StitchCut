@@ -21,10 +21,12 @@ StitchCut does all audio work with FFmpeg and reads files with ffprobe, which co
 Open PowerShell and run:
 
 ```powershell
-winget install Gyan.FFmpeg
+winget install Gyan.FFmpeg --source winget
 ```
 
 This installs the "full" release build of gyan.dev and puts `ffmpeg` and `ffprobe` on the system `PATH`. Start StitchCut again afterwards: a program that is already open does not see the new `PATH`.
+
+Keep `--source winget`: without it, the older winget of a freshly installed Windows 11 can stop with a certificate error of the Microsoft Store source. If Windows does not know the command `winget`, use way B.
 
 ### Way B: download a build
 
@@ -52,7 +54,7 @@ What the test can show:
 | "Test failed: FFmpeg or FFprobe could not be started. Check the paths above or install FFmpeg as described below." | A path is wrong, or FFmpeg is not installed. |
 | "Test failed: FFmpeg or FFprobe does not work correctly (exit codes: ffmpeg {0}, ffprobe {1})." | A program was started but ended with an error: the file is probably not FFmpeg, or the build is damaged. |
 
-Every task also reads the FFmpeg version before it starts. With a version below 7.0 the task stops before FFmpeg gets it, with the message "This FFmpeg is version 6.1.1, and StitchCut needs FFmpeg 7.0 or newer, so nothing was started. Install a newer FFmpeg ('winget install Gyan.FFmpeg') or set its path in Settings." (with the version that was found).
+Every task also reads the FFmpeg version before it starts. With a version below 7.0 the task stops before FFmpeg gets it, with the message "This FFmpeg is version 6.1.1, and StitchCut needs FFmpeg 7.0 or newer, so nothing was started. Install a newer FFmpeg ('winget install Gyan.FFmpeg --source winget') or set its path in Settings." (with the version that was found).
 
 ---
 
@@ -60,7 +62,7 @@ Every task also reads the FFmpeg version before it starts. With a version below 
 
 - The program starts in English with the dark theme. **Settings → Language:** switches to Polski at once; **Theme:** switches to Light.
 - **Startup Behavior:** decides what the next start shows: "Restore last session" (the default), "Show welcome start dialog" or "Clean start (empty workspace)".
-- When FFmpeg cannot be found, a bar at the top of the window says "FFmpeg was not found, so merging and cutting will not work. Install it by running 'winget install Gyan.FFmpeg' in PowerShell and restart StitchCut, or set the paths to its files in Settings.", with the button **Open Settings**. The status bar says "Warning: FFmpeg is missing from PATH or settings".
+- When FFmpeg cannot be found, a bar at the top of the window says "FFmpeg was not found, so merging and cutting will not work. Install it by running 'winget install Gyan.FFmpeg --source winget' in PowerShell and restart StitchCut, or set the paths to its files in Settings.", with the button **Open Settings**. The status bar says "Warning: FFmpeg is missing from PATH or settings".
 - Only one copy of StitchCut runs at a time. Starting it again brings the open window forward.
 - Settings, the session, the queue, the history and the logs are kept in `%LOCALAPPDATA%\StitchCut\StitchCut`; the [details](DETAILS.md#privacy) list every file.
 
@@ -86,13 +88,13 @@ What to do: correct the path, or clear the field so that StitchCut uses FFmpeg f
 
 ### FFmpeg has no encoder for the format
 
-- "This FFmpeg has no {0} encoder, so nothing was saved. Install the full FFmpeg ('winget install Gyan.FFmpeg') or set its path in Settings."
+- "This FFmpeg has no {0} encoder, so nothing was saved. Install the full FFmpeg ('winget install Gyan.FFmpeg --source winget') or set its path in Settings."
 
 What to do: some FFmpeg builds leave out `libmp3lame` (MP3), `libopus` (OPUS) or `libvorbis` (OGG). Install a build that has them (part 2), or choose another format. `ffmpeg -encoders` lists the encoders of your FFmpeg.
 
 ### FFmpeg is too old
 
-- "This FFmpeg is version {0}, and StitchCut needs FFmpeg 7.0 or newer, so nothing was started. Install a newer FFmpeg ('winget install Gyan.FFmpeg') or set its path in Settings."
+- "This FFmpeg is version {0}, and StitchCut needs FFmpeg 7.0 or newer, so nothing was started. Install a newer FFmpeg ('winget install Gyan.FFmpeg --source winget') or set its path in Settings."
 
 What to do: install FFmpeg 7.0 or newer. If several copies are installed, set the path to the newer one in Settings: an older copy may come first on the `PATH`.
 

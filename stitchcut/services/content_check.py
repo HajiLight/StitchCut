@@ -19,11 +19,12 @@ import math
 from pathlib import Path
 import shutil
 import subprocess
-from typing import Sequence
+from typing import Callable, Sequence
 
 from stitchcut.core.audio_metadata import find_ffprobe_executable, stores_float_samples
 from stitchcut.core.models import AudioStreamInfo, MediaMetadata
 from stitchcut.core.process_utils import popen_process, run_process
+from stitchcut.core.wav_samples import WavReadError, open_wav_samples
 
 logger = logging.getLogger(__name__)
 
@@ -98,9 +99,12 @@ class _Decoder:
     def __init__(self, ffmpeg_bin: str, meta: MediaMetadata, sample_format: tuple[str, str, int]) -> None:
         audio = meta.primary_audio
         override = ["-c:a", audio.decoder_override] if audio and audio.decoder_override else []
+        self._start(ffmpeg_bin, override, meta.path, sample_format)
+
+    def _start(self, ffmpeg_bin: str, input_args: list[str], path: Path, sample_format: tuple[str, str, int]) -> None:
         fmt, codec, _ = sample_format
         self._process = popen_process(
-            [ffmpeg_bin, "-v", "error", *override, "-i", str(meta.path), "-map", "0:a:0",
+            [ffmpeg_bin, "-v", "error", *input_args, "-i", str(path), "-map", "0:a:0",
              "-f", fmt, "-c:a", codec, "-"],
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -114,6 +118,41 @@ class _Decoder:
         self._process.stdout.close()
         self._process.kill()
         self._process.wait()
+
+
+class _WavFrom(_Decoder):
+    """The samples of a WAV file from ``first_frame`` on, without reading what is before them.
+
+    The place of the frame is counted here from the header, and FFmpeg gets the file as raw
+    samples from that byte on: its own seek, which made the cut, has no part in the check.
+    """
+
+    def __init__(
+        self, ffmpeg_bin: str, meta: MediaMetadata, sample_format: tuple[str, str, int], first_frame: int
+    ) -> None:
+        """Raises WavReadError when the place of the frame is not certain."""
+        wav = open_wav_samples(meta.path)
+        audio = meta.primary_audio
+        if (
+            audio is None or audio.decoder_override or wav.header_codec is None or wav.header_codec != audio.codec_name
+            or (wav.channels, wav.sample_rate) != (audio.channels, audio.sample_rate)
+            or first_frame >= wav.frame_count
+        ):
+            raise WavReadError(f"'{meta.path.name}': the place of sample {first_frame} is not certain")
+        # Chunks after the samples (tags) are not sound.
+        self._left = (wav.frame_count - first_frame) * wav.channels * sample_format[2]
+        skipped = wav.data_offset + first_frame * wav.frame_bytes
+        self._start(
+            ffmpeg_bin,
+            ["-skip_initial_bytes", str(skipped), "-f", wav.header_codec.removeprefix("pcm_"),
+             "-ar", str(wav.sample_rate), "-ac", str(wav.channels)],
+            meta.path, sample_format,
+        )
+
+    def read(self, size: int) -> bytes:
+        data = super().read(min(size, self._left))
+        self._left -= len(data)
+        return data
 
 
 class _InSilence:
@@ -233,38 +272,56 @@ def compare_cut_samples(
     lowest = max(0, round(position - rounding))
     first_frames = range(lowest, max(lowest, round(position + rounding)) + 1)
     offsets = {(frame - lowest) * frame_bytes for frame in first_frames}
-    margin = max(offsets)
 
+    if lowest > 0 and not source.has_video:
+        try:
+            wav = _WavFrom(ffmpeg, source, sample_format, lowest)
+            if _cut_is_in(wav, lambda: _Decoder(ffmpeg, output, sample_format), 0, offsets):
+                return ContentResult(every_source_compared=True)
+            logger.info("'%s' is not at its place in the WAV file; reading the source from its start", output.path.name)
+        except (OSError, WavReadError) as e:
+            logger.debug("The source of '%s' is read from its start: %s", output.path.name, e)
     try:
-        src = _Decoder(ffmpeg, source, sample_format)
-        out = _Decoder(ffmpeg, output, sample_format)
+        src: _Decoder | _InSilence = _Decoder(ffmpeg, source, sample_format)
+        if source.has_video:
+            src = _InSilence(src, lead * frame_bytes)
+        if _cut_is_in(src, lambda: _Decoder(ffmpeg, output, sample_format), lowest * frame_bytes, offsets):
+            return ContentResult(every_source_compared=True)
+        return ContentResult(different=source.path.name)
     except OSError as e:
-        logger.warning("Could not start FFmpeg to compare '%s': %s", output.path.name, e)
+        logger.warning("Comparing the samples of '%s' failed: %s", output.path.name, e)
         return NOT_COMPARED
-    if source.has_video:
-        src = _InSilence(src, lead * frame_bytes)
+
+
+def _cut_is_in(
+    src: _Decoder | _InSilence, open_result: Callable[[], _Decoder], skip: int, offsets: set[int]
+) -> bool:
+    """True when all of the result follows in ``src`` at one of ``offsets`` after ``skip`` bytes.
+
+    Closes both.
+    """
+    margin = max(offsets)
+    out = None
     try:
-        left = lowest * frame_bytes
-        while left > 0:
-            skipped = src.read(min(left, _READ_BYTES))
+        out = open_result()
+        while skip > 0:
+            skipped = src.read(min(skip, _READ_BYTES))
             if not skipped:
-                return ContentResult(different=source.path.name)
-            left -= len(skipped)
+                return False
+            skip -= len(skipped)
         window = b""
         while True:
             chunk = out.read(_READ_BYTES)
             if not chunk:
-                return ContentResult(every_source_compared=True)
+                return True
             window += src.read(len(chunk) + margin - len(window))
             offsets = {o for o in offsets if window[o : o + len(chunk)] == chunk}
             if not offsets:
-                return ContentResult(different=source.path.name)
+                return False
             window = window[len(chunk) :]
-    except OSError as e:
-        logger.warning("Comparing the samples of '%s' failed: %s", output.path.name, e)
-        return NOT_COMPARED
     finally:
-        out.close()
+        if out is not None:
+            out.close()
         src.close()
 
 

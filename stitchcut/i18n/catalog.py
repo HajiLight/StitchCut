@@ -54,12 +54,12 @@ POLISH_TRANSLATIONS: dict[str, str] = {
     "&Clear All": "&Wyczyść wszystko",
 
     # Failures and missing tools
-    "This FFmpeg has no {0} encoder, so nothing was saved. Install the full FFmpeg ('winget install Gyan.FFmpeg') or set its path in Settings.": "Ten FFmpeg nie ma kodera {0}, więc nic nie zostało zapisane. Zainstaluj pełny FFmpeg ('winget install Gyan.FFmpeg') albo wskaż jego plik w Ustawieniach.",
+    "This FFmpeg has no {0} encoder, so nothing was saved. Install the full FFmpeg ('winget install Gyan.FFmpeg --source winget') or set its path in Settings.": "Ten FFmpeg nie ma kodera {0}, więc nic nie zostało zapisane. Zainstaluj pełny FFmpeg ('winget install Gyan.FFmpeg --source winget') albo wskaż jego plik w Ustawieniach.",
     "Show Details": "Pokaż szczegóły",
     "Error Details": "Szczegóły błędu",
     "Copy to Clipboard": "Kopiuj do schowka",
     "Open Settings": "Otwórz Ustawienia",
-    "FFmpeg was not found, so merging and cutting will not work. Install it by running 'winget install Gyan.FFmpeg' in PowerShell and restart StitchCut, or set the paths to its files in Settings.": "Nie znaleziono FFmpeg, więc scalanie i wycinanie nie zadziałają. Zainstaluj go poleceniem 'winget install Gyan.FFmpeg' w PowerShell i uruchom StitchCut ponownie albo wskaż jego pliki w Ustawieniach.",
+    "FFmpeg was not found, so merging and cutting will not work. Install it by running 'winget install Gyan.FFmpeg --source winget' in PowerShell and restart StitchCut, or set the paths to its files in Settings.": "Nie znaleziono FFmpeg, więc scalanie i wycinanie nie zadziałają. Zainstaluj go poleceniem 'winget install Gyan.FFmpeg --source winget' w PowerShell i uruchom StitchCut ponownie albo wskaż jego pliki w Ustawieniach.",
     "FFmpeg was not found, so these files cannot be analysed. See the Settings tab.": "Nie znaleziono FFmpeg, więc nie można odczytać tych plików. Zajrzyj do zakładki Ustawienia.",
     "Test failed: FFmpeg or FFprobe could not be started. Check the paths above or install FFmpeg as described below.": "Test nie powiódł się: nie można uruchomić FFmpeg albo FFprobe. Sprawdź ścieżki powyżej albo zainstaluj FFmpeg zgodnie z opisem poniżej.",
     "Test failed: FFmpeg or FFprobe does not work correctly (exit codes: ffmpeg {0}, ffprobe {1}).": "Test nie powiódł się: FFmpeg albo FFprobe nie działa poprawnie (kody wyjścia: ffmpeg {0}, ffprobe {1}).",
@@ -291,7 +291,7 @@ POLISH_TRANSLATIONS: dict[str, str] = {
     "Test failed: this FFmpeg is version {0}, and StitchCut needs FFmpeg {1} or newer. Install a newer FFmpeg as described below or set the path to a newer copy above.": "Test nie powiódł się: ten FFmpeg ma wersję {0}, a StitchCut potrzebuje FFmpeg {1} lub nowszego. Zainstaluj nowszy FFmpeg zgodnie z opisem poniżej albo wskaż powyżej ścieżkę do nowszej kopii.",
     "The FFmpeg version could not be read. StitchCut needs FFmpeg {0} or newer; with an older one some tasks will fail.": "Nie udało się odczytać wersji FFmpeg. StitchCut potrzebuje FFmpeg {0} lub nowszego; ze starszym część zadań się nie uda.",
     "FFmpeg installation instructions:": "Instrukcja instalacji FFmpeg:",
-    "Run 'winget install Gyan.FFmpeg' in PowerShell, or download FFmpeg from ffmpeg.org.": "Wpisz w PowerShell 'winget install Gyan.FFmpeg' albo pobierz FFmpeg z ffmpeg.org.",
+    "Run 'winget install Gyan.FFmpeg --source winget' in PowerShell, or download FFmpeg from ffmpeg.org.": "Wpisz w PowerShell 'winget install Gyan.FFmpeg --source winget' albo pobierz FFmpeg z ffmpeg.org.",
 
     # Welcome Dialog
     "Welcome to StitchCut": "Witaj w StitchCut",
