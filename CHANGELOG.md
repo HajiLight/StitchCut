@@ -2,6 +2,12 @@
 
 All notable changes of StitchCut are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.1.1 (2026-12-07)
+
+### Fixed
+
+- A result over 2 GiB no longer ends the program. In 0.1.0 StitchCut closed without a message after it had merged or cut and checked such a file, just before the file got its final name; the next start then removed the temporary file. Source files were never changed.
+
 ## 0.1.0 (2026-12-06)
 
 The first public release.

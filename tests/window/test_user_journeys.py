@@ -286,7 +286,7 @@ def test_dialogs_about_and_welcome(tmp_path: Path) -> None:
     # Test AboutDialog
     about_dlg = AboutDialog()
     assert "StitchCut" in about_dlg.lbl_title.text()
-    assert "0.1.0" in about_dlg.lbl_version.text()
+    assert "0.1.1" in about_dlg.lbl_version.text()
     assert hasattr(about_dlg, "btn_close")
     about_dlg.close()
 

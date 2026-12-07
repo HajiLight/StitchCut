@@ -108,3 +108,17 @@ def test_the_record_is_gone_once_the_task_ended(killed_run):
     [saved] = json.loads((after / "queue_state.json").read_text(encoding="utf-8"))
     assert saved["status"] == "completed" and saved["result_being_saved"] is None
     assert HistoryService(config_dir=after).get_entries()[0].status is TaskStatus.COMPLETED
+
+
+@pytest.mark.parametrize("size", [2**31 - 1, 2**31, 3_931_650_162, 2**32, 50 * 2**30])
+def test_the_size_of_a_result_over_2_gib_reaches_the_queue(tmp_path, size):
+    """0.1.0 declared the size as a Qt int (32 bits): every result over 2 GiB ended the program."""
+    qm = QueueManager(config_dir=tmp_path / "cfg")
+    task = TaskItem("t1", TaskType.MERGE, "[1]", "out.wav",
+                    merge_config=MergeTaskConfig(input_paths=(tmp_path / "a.wav",), output_path=tmp_path / "out.wav"))
+    qm.add_task(task)
+    qm._current_task = qm.get_task("t1")
+    qm._process_runner.result_name_chosen.emit(str(tmp_path / "out.wav"), size)
+    qm._current_task = None
+    [saved] = json.loads((tmp_path / "cfg" / "queue_state.json").read_text(encoding="utf-8"))
+    assert saved["result_being_saved"]["size"] == size

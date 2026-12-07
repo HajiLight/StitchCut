@@ -256,7 +256,8 @@ class FFmpegProcessRunner(QObject):
     temp_files_chosen = Signal(list)
     # Sent just before the checked result gets its final name: (that name, its size in bytes).
     # If the program is killed right after, a later start can tell the task was finished.
-    result_name_chosen = Signal(str, int)
+    # The size goes as a Python object: a Qt int has 32 bits, and a size over 2 GiB ended the program.
+    result_name_chosen = Signal(str, object)
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)

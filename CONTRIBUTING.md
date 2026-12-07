@@ -87,6 +87,7 @@ Shared helpers are in `tests/` itself: `conftest.py` (fixtures), `media_files.py
 
 `python tools/build_release.py` makes the files of a GitHub release (README, "Building `StitchCut.exe`").
 
+- **Slow tests first.** Run `python tools/run_tests.py -m slow` before every release: the standard suite leaves out the merges over 2 GiB and over 4 GiB.
 - **Only from a commit.** The script stops when tracked files have changes that are not committed. It builds an export of the commit, checks that every module in `StitchCut.exe` comes from that export and writes the commit and the date into the name of the output folder, into `PACKAGE_CONTENTS.md` and into the comment of the program ZIP.
 - **One version.** `__version__` in `stitchcut/__init__.py`, `version` in `pyproject.toml` and the first heading of `CHANGELOG.md` are the same; the About window and the ZIP name take it from `__version__` (`tests/release/test_build_release.py`).
 - **What goes into the package.** `tools/release_files.py` lists every library and data file the build leaves out, each with its reason (`EXCLUDED_BINARIES`, `EXCLUDED_DATAS`), and describes every file that goes in (`PACKAGE_PARTS`). The build stops at a file that is not described.
