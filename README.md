@@ -29,7 +29,7 @@ From a video file, StitchCut uses only the audio track.
 
 ## Download
 
-**Windows only:** Windows 11 (64-bit) and FFmpeg 7.0 or newer. Windows 10 (64-bit, version 1809 or newer) should work too, but it was checked only on Windows Server 2019, which has the same build number as version 1809.
+**Windows only:** Windows 10 (version 1809) or newer, 64-bit, and FFmpeg 7.0 or newer.
 
 1. Install FFmpeg: run `winget install Gyan.FFmpeg --source winget` in PowerShell.
 2. Download `StitchCut-<version>-windows-x64.zip` from the [latest release](https://github.com/HajiLight/StitchCut/releases/latest).

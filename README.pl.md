@@ -29,7 +29,7 @@ Z pliku wideo StitchCut używa tylko ścieżki dźwiękowej.
 
 ## Pobieranie
 
-**Obsługiwany jest tylko Windows:** Windows 11 (64-bitowy) i FFmpeg 7.0 lub nowszy. Windows 10 (64-bitowy, wersja 1809 lub nowsza) też powinien działać, ale sprawdzono to tylko na Windows Server 2019, który ma ten sam numer kompilacji co wersja 1809.
+**Obsługiwany jest tylko Windows:** Windows 10 (wersja 1809) lub nowszy, 64-bitowy, i FFmpeg 7.0 lub nowszy.
 
 1. Zainstaluj FFmpeg: uruchom `winget install Gyan.FFmpeg --source winget` w PowerShellu.
 2. Pobierz `StitchCut-<wersja>-windows-x64.zip` z [najnowszego wydania](https://github.com/HajiLight/StitchCut/releases/latest).
