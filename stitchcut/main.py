@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ctypes
 import logging
 from logging.handlers import RotatingFileHandler
 import os
@@ -28,6 +29,8 @@ from stitchcut.services.single_instance import SingleInstance, bring_to_front
 from stitchcut.ui.main_window import MainWindow
 
 logger = logging.getLogger("stitchcut")
+
+TASKBAR_ID = "HajiLight.StitchCut"
 
 _active_log_file: Path | None = None
 _in_excepthook: bool = False
@@ -154,11 +157,27 @@ def _say_the_other_copy_does_not_answer() -> None:
     QMessageBox.warning(None, "StitchCut", text)
 
 
+def _use_the_window_icon_on_the_taskbar() -> None:
+    """Gives the program its own identity on the taskbar; must run before the first window.
+
+    Without it Windows groups the window under the path of the .exe and shows the picture it
+    remembers for that path.  After the .exe was replaced by a new version that could be the
+    empty default picture, although the window and the file had the right icon.
+    """
+    if sys.platform != "win32":
+        return
+    set_id = ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID
+    set_id.argtypes = (ctypes.c_wchar_p,)
+    set_id.restype = ctypes.c_long  # HRESULT; a failure only leaves the old picture
+    set_id(TASKBAR_ID)
+
+
 def main(argv: list[str] | None = None) -> int:
     """Desktop GUI launcher entry point."""
     sys.excepthook = handle_exception
 
     args = sys.argv if argv is None else argv
+    _use_the_window_icon_on_the_taskbar()
     app = QApplication.instance()
     if app is None:
         app = QApplication(args)
