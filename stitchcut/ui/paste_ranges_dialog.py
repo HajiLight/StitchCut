@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Callable
 
 from PySide6.QtCore import QEvent, Qt, QTimer
+from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
@@ -40,6 +41,7 @@ from stitchcut.core.time_utils import (
 )
 from stitchcut.i18n.catalog import format_range_count, with_visible_ampersand
 from stitchcut.ui.drop_down import DropDownList
+from stitchcut.ui.table_columns import fit_columns
 from stitchcut.ui.theme import set_tone, tone_color
 
 logger = logging.getLogger(__name__)
@@ -47,6 +49,7 @@ logger = logging.getLogger(__name__)
 # Up to this many lines the preview follows every key; above it, it waits for a pause in typing.
 _LIVE_PREVIEW_MAX_LINES = 200
 _PREVIEW_PAUSE_MS = 300
+_NAME_COLUMN_WIDTH = 300
 
 
 class PasteRangesDialog(QDialog):
@@ -165,6 +168,10 @@ class PasteRangesDialog(QDialog):
         self.lbl_preview_title.setBuddy(self.table_preview)  # the label is the name a screen reader reads
         self.table_preview.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table_preview.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        # A long name loses its middle, not its end: the times and the label are there.  With word
+        # wrap on, a name with spaces showed only its first words.  The tooltip has all of it.
+        self.table_preview.setWordWrap(False)
+        self.table_preview.setTextElideMode(Qt.TextElideMode.ElideMiddle)
         self.table_preview.verticalHeader().setVisible(False)
         header = self.table_preview.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
@@ -173,8 +180,8 @@ class PasteRangesDialog(QDialog):
         self.table_preview.setColumnWidth(1, 95)   # Start Time
         self.table_preview.setColumnWidth(2, 95)   # End Time
         self.table_preview.setColumnWidth(3, 85)   # Duration
-        self.table_preview.setColumnWidth(4, 150)  # Label
-        self.table_preview.setColumnWidth(5, 340)  # Output Filename
+        self.table_preview.setColumnWidth(4, 120)  # Label
+        self.table_preview.setColumnWidth(5, _NAME_COLUMN_WIDTH)  # Output Filename
         self.table_preview.setColumnWidth(6, 120)  # Status
         self.layout_preview.addWidget(self.table_preview)
         self.splitter.addWidget(self.widget_preview)
@@ -206,6 +213,13 @@ class PasteRangesDialog(QDialog):
         self.layout_buttons.addWidget(self.btn_cut_now)
 
         self.layout_main.addLayout(self.layout_buttons)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        """A wider window gives its room to the file names, not to the stretched last column."""
+        super().resizeEvent(event)
+        if event.oldSize().width() > 0:
+            width = self.table_preview.columnWidth(5) + event.size().width() - event.oldSize().width()
+            self.table_preview.setColumnWidth(5, max(width, _NAME_COLUMN_WIDTH))
 
     def _on_template_changed(self) -> None:
         is_custom = self.combo_template.currentData() == "custom"
@@ -453,6 +467,7 @@ class PasteRangesDialog(QDialog):
         self.table_preview.horizontalHeaderItem(4).setToolTip(
             self.tr("Your own description of the cut. It becomes a part of the file name.")
         )
+        fit_columns(self.table_preview)
 
         self.btn_cancel.setText(self.tr("Cancel"))
         self.btn_add_to_queue.setText(self.tr("Add to Queue"))

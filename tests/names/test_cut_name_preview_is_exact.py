@@ -7,7 +7,7 @@ import shutil
 import subprocess
 
 import pytest
-from PySide6.QtCore import QCoreApplication, QTimer
+from PySide6.QtCore import QCoreApplication, Qt, QTimer
 from PySide6.QtWidgets import QApplication
 
 from stitchcut.core.filename_utils import render_merge_filename_template
@@ -244,6 +244,24 @@ def test_a_typed_pattern_without_a_label_stays_without_it():
 def test_the_paste_window_says_what_a_label_is():
     dialog = PasteRangesDialog(source_path=Path("src.wav"), total_duration=60.0, target_ext="wav")
     assert "label" in dialog.lbl_help.text() and "file name" in dialog.lbl_help.text()
+
+
+def test_the_paste_window_keeps_headers_whole_and_the_end_of_names_in_sight():
+    dialog = PasteRangesDialog(source_path=Path("src.wav"), total_duration=60.0, target_ext="wav")
+    dialog.show()
+    QCoreApplication.processEvents()
+    header = dialog.table_preview.horizontalHeader()
+    for column in range(header.count() - 1):  # the last one takes what is left, which depends on the font
+        assert header.sectionSize(column) >= header.sectionSizeFromContents(column).width(), column
+    # A name with spaces keeps its end (times and label) in sight, not only its first words.
+    assert not dialog.table_preview.wordWrap()
+    assert dialog.table_preview.textElideMode() is Qt.TextElideMode.ElideMiddle
+    # A wider window gives its room to the names.
+    before = header.sectionSize(5), header.sectionSize(6)
+    dialog.resize(dialog.width() + 300, dialog.height())
+    QCoreApplication.processEvents()
+    assert (header.sectionSize(5), header.sectionSize(6)) == (before[0] + 300, before[1])
+    dialog.close()
 
 
 def test_every_merge_template_is_filled_in(tmp_path):
