@@ -78,7 +78,7 @@ def test_dotted_unicode_spaced_apostrophe_filename_is_preserved() -> None:
         TimeRange(378_000.5, 378_001.75, label="O'Connor i Łódź"),
         ".wav",
     )
-    assert rendered == "07_O'Connor_i_Łódź_105h00m00.500s-105h00m01.750s.wav"
+    assert rendered == "źródło.01.01.2026.rozmowa_105h00m00.500s-105h00m01.750s_O'Connor_i_Łódź.wav"
 
 
 @pytest.mark.parametrize("extension", [".flac", ".mp3", ".mp4"])

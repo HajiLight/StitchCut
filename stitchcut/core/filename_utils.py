@@ -544,9 +544,12 @@ def label_for_name(label: str | None) -> str:
 
 
 def effective_cut_template(chosen: str | None, has_label: bool) -> str:
-    """The template a cut really uses: the chosen one, or for "auto" the one that fits the range."""
+    """The template a cut really uses: the chosen one, or for "auto" the one that fits the range.
+
+    "auto" begins with the name of the source, so cuts sort next to it; a label goes to the end.
+    """
     if chosen in (None, "", "auto"):
-        return "{index}_{label}_{start}-{end}" if has_label else "{source}_{start}-{end}"
+        return "{source}_{start}-{end}_{label}" if has_label else "{source}_{start}-{end}"
     return chosen
 
 
@@ -573,32 +576,30 @@ def render_cut_filename_template(
 
     ``sound_end``: where the sound of the source ends.  A range may end a little after it (the
     fields allow 0.05 s more), but the file then ends with the sound, and so does the name.
+    A range to the end of the recording gets that time too, the same name as with the time typed.
 
     Tokens:
         - {source}: Source media filename stem
         - {index} or {idx}: 2-digit index (01, 02, ...)
         - {label}: Slice label or title
         - {start}: Start time string (e.g. 01h04m02s)
-        - {end}: End time string (e.g. 01h05m23s or 'end')
+        - {end}: End time string (e.g. 01h05m23s; 'end' only when the length is not known)
 
     If template is None or empty:
-        - If label is present: '{index}_{label}_{start}-{end}'
+        - If label is present: '{source}_{start}-{end}_{label}'
         - If label is absent: '{source}_{start}-{end}'
     """
     source_stem = get_stem_without_media_extension(source_path)
     idx_str = f"{index:02d}"
-    max_sec = max(time_range.start_seconds or 0.0, time_range.end_seconds or 0.0)
-    min_hour_digits = 3 if max_sec >= 100 * 3600 else 2
+    end_seconds = None if time_range.is_to_end else time_range.end_seconds
+    if sound_end is not None and sound_end > time_range.start_seconds and (end_seconds is None or end_seconds > sound_end):
+        end_seconds = sound_end
+    min_hour_digits = 3 if max(time_range.start_seconds, end_seconds or 0.0) >= 100 * 3600 else 2
 
     start_str = format_seconds_for_filename(
         time_range.start_seconds, is_start=True, min_hour_digits=min_hour_digits
     )
-    end_seconds = time_range.end_seconds
-    if sound_end is not None and end_seconds is not None and end_seconds > sound_end > time_range.start_seconds:
-        end_seconds = sound_end
-    end_str = format_seconds_for_filename(
-        end_seconds, is_to_end=time_range.is_to_end, min_hour_digits=min_hour_digits
-    )
+    end_str = format_seconds_for_filename(end_seconds, min_hour_digits=min_hour_digits)
     if end_str == start_str:
         # A range shorter than a millisecond (00:00:01.0001-00:00:01.0003): in milliseconds the
         # name would give the same start and end, so both are written in microseconds.
@@ -607,13 +608,7 @@ def render_cut_filename_template(
 
     label_str = label_for_name(time_range.label)
 
-    if not template or not template.strip():
-        if label_str:
-            pattern = "{index}_{label}_{start}-{end}"
-        else:
-            pattern = "{source}_{start}-{end}"
-    else:
-        pattern = template.strip()
+    pattern = effective_cut_template((template or "").strip(), bool(label_str))
 
     # One pass: a value that itself holds "{index}" (a file named so) is not read again.
     values = {"source": source_stem, "index": idx_str, "idx": idx_str, "label": label_str, "start": start_str, "end": end_str}

@@ -222,7 +222,7 @@ POLISH_TRANSLATIONS: dict[str, str] = {
 
     # Paste Ranges Dialog
     "Paste Range List": "Wklej listę zakresów",
-    "Enter one range per line. Examples:\n00:01:00 - 00:02:30 Intro\n00:05:00 to 00:07:00 Questions\n01:10:00 to end Summary": "Wprowadź jeden zakres na linię. Przykłady:\n00:01:00 - 00:02:30 Wstęp\n00:05:00 do 00:07:00 Pytania\n01:10:00 do końca Podsumowanie",
+    "Enter one range per line. The text after the times is the label: your own description, added to the file name. Examples:\n00:01:00 - 00:02:30 Intro\n00:05:00 to 00:07:00 Questions\n01:10:00 to end Summary": "Wprowadź jeden zakres na linię. Tekst po czasach to etykieta: Twój własny opis, dodawany do nazwy pliku. Przykłady:\n00:01:00 - 00:02:30 Wstęp\n00:05:00 do 00:07:00 Pytania\n01:10:00 do końca Podsumowanie",
     "Parsed Ranges Preview:": "Podgląd przetworzonych zakresów:",
     "From": "Od",
     "To": "Do",
@@ -230,7 +230,7 @@ POLISH_TRANSLATIONS: dict[str, str] = {
     "Generated Filename": "Wygenerowana nazwa pliku",
     "Warnings / Status": "Ostrzeżenia / Status",
     "Naming Template:": "Szablon nazw:",
-    "Default (with label: {index}_{label}_{start}-{end}, without: {source}_{start}-{end})": "Domyślny (z etykietą: {index}_{label}_{start}-{end}, bez: {source}_{start}-{end})",
+    "Your own description of the cut. It becomes a part of the file name.": "Twój własny opis kawałka. Staje się częścią nazwy pliku.",
     "Custom Pattern": "Własny wzorzec",
     "Cancel": "Anuluj",
     "Add & Cut Now": "Dodaj i wytnij teraz",
@@ -438,7 +438,7 @@ POLISH_TRANSLATIONS: dict[str, str] = {
     "Tabs of the program": "Zakładki programu",
     "path longer than {0} characters, and long paths are off in Windows": "ścieżka dłuższa niż {0} znaków, a długie ścieżki są wyłączone w Windows",
     "The path of the result is too long for Windows without long paths: {0} characters, at most {1}. Choose a shorter folder or name, or turn on long paths in Windows.": "Ścieżka wyniku jest za długa dla Windows bez długich ścieżek: {0} znaków, najwyżej {1}. Wybierz krótszy folder albo nazwę, albo włącz długie ścieżki w Windows.",
-    "e.g. {index}_{label}_{start}-{end}": "np. {index}_{label}_{start}-{end}",
+    "e.g. {source}_{start}-{end}_{label}": "np. {source}_{start}-{end}_{label}",
     "00:01:00 - 00:02:30 Intro\n00:05:00 to 00:07:15 Interview\n01:10:00 to end Outro": "00:01:00 - 00:02:30 Wstęp\n00:05:00 do 00:07:15 Wywiad\n01:10:00 do końca Zakończenie",
 
     # Range Warning Codes & Enums

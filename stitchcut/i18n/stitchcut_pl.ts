@@ -678,6 +678,11 @@
         <source>"Original" stores the WMA of this film as FLAC, without loss: a copy of its packets would begin about two frames (90 ms) early.</source>
         <translation>"Oryginalny" zapisze WMA tego filmu jako FLAC, bezstratnie: kopia jego pakietów zaczynałaby się około dwóch ramek (90 ms) za wcześnie.</translation>
     </message>
+    <message>
+        <location filename="../ui/cut_view.py" line="1397" />
+        <source>Your own description of the cut. It becomes a part of the file name.</source>
+        <translation>Twój własny opis kawałka. Staje się częścią nazwy pliku.</translation>
+    </message>
 </context>
 <context>
     <name>HistoryView</name>
@@ -1800,12 +1805,6 @@
         <translation>Własny wzorzec szablonu nazwy</translation>
     </message>
     <message>
-        <location filename="../ui/paste_ranges_dialog.py" line="124" />
-        <location filename="../ui/paste_ranges_dialog.py" line="338" />
-        <source>e.g. {index}_{label}_{start}-{end}</source>
-        <translation>np. {index}_{label}_{start}-{end}</translation>
-    </message>
-    <message>
         <location filename="../ui/paste_ranges_dialog.py" line="216" />
         <source>To End of File</source>
         <translation>Do końca pliku</translation>
@@ -1857,17 +1856,6 @@
         <translation>Wklej listę zakresów</translation>
     </message>
     <message>
-        <location filename="../ui/paste_ranges_dialog.py" line="304" />
-        <source>Enter one range per line. Examples:
-00:01:00 - 00:02:30 Intro
-00:05:00 to 00:07:00 Questions
-01:10:00 to end Summary</source>
-        <translation>Wprowadź jeden zakres na linię. Przykłady:
-00:01:00 - 00:02:30 Wstęp
-00:05:00 do 00:07:00 Pytania
-01:10:00 do końca Podsumowanie</translation>
-    </message>
-    <message>
         <location filename="../ui/paste_ranges_dialog.py" line="307" />
         <source>Parsed Ranges Preview:</source>
         <translation>Podgląd przetworzonych zakresów:</translation>
@@ -1876,11 +1864,6 @@
         <location filename="../ui/paste_ranges_dialog.py" line="308" />
         <source>Naming Template:</source>
         <translation>Szablon nazw:</translation>
-    </message>
-    <message>
-        <location filename="../ui/paste_ranges_dialog.py" line="310" />
-        <source>Default (with label: {index}_{label}_{start}-{end}, without: {source}_{start}-{end})</source>
-        <translation>Domyślny (z etykietą: {index}_{label}_{start}-{end}, bez: {source}_{start}-{end})</translation>
     </message>
     <message>
         <location filename="../ui/paste_ranges_dialog.py" line="315" />
@@ -1971,6 +1954,27 @@
         <location filename="../ui/paste_ranges_dialog.py" line="312" />
         <source>Unknown token in the naming pattern: {0}. Available: {1}.</source>
         <translation>Nieznany znacznik we wzorcu nazwy: {0}. Dostępne: {1}.</translation>
+    </message>
+    <message>
+        <location filename="../ui/paste_ranges_dialog.py" line="151" />
+        <source>e.g. {source}_{start}-{end}_{label}</source>
+        <translation>np. {source}_{start}-{end}_{label}</translation>
+    </message>
+    <message>
+        <location filename="../ui/paste_ranges_dialog.py" line="437" />
+        <source>Enter one range per line. The text after the times is the label: your own description, added to the file name. Examples:
+00:01:00 - 00:02:30 Intro
+00:05:00 to 00:07:00 Questions
+01:10:00 to end Summary</source>
+        <translation>Wprowadź jeden zakres na linię. Tekst po czasach to etykieta: Twój własny opis, dodawany do nazwy pliku. Przykłady:
+00:01:00 - 00:02:30 Wstęp
+00:05:00 do 00:07:00 Pytania
+01:10:00 do końca Podsumowanie</translation>
+    </message>
+    <message>
+        <location filename="../ui/paste_ranges_dialog.py" line="458" />
+        <source>Your own description of the cut. It becomes a part of the file name.</source>
+        <translation>Twój własny opis kawałka. Staje się częścią nazwy pliku.</translation>
     </message>
 </context>
 <context>

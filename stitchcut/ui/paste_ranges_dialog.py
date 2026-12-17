@@ -139,8 +139,7 @@ class PasteRangesDialog(QDialog):
         self.lbl_template = QLabel("Naming Template:")
         self.combo_template = DropDownList()
         self.lbl_template.setBuddy(self.combo_template)  # the label is the name a screen reader reads
-        self.combo_template.addItem("Default (with label: {index}_{label}_{start}-{end}, without: {source}_{start}-{end})", "auto")
-        self.combo_template.addItem("{source}_{start}-{end}", "{source}_{start}-{end}")
+        self.combo_template.addItem("{source}_{start}-{end}_{label}", "auto")
         self.combo_template.addItem("{index}_{label}_{start}-{end}", "{index}_{label}_{start}-{end}")
         self.combo_template.addItem("{label}_{start}-{end}", "{label}_{start}-{end}")
         self.combo_template.addItem("{source}_{index}", "{source}_{index}")
@@ -148,7 +147,7 @@ class PasteRangesDialog(QDialog):
 
         self.txt_custom_template = QLineEdit()
         self.txt_custom_template.setAccessibleName(self.tr("Custom Naming Template Pattern"))
-        self.txt_custom_template.setPlaceholderText(self.tr("e.g. {index}_{label}_{start}-{end}"))
+        self.txt_custom_template.setPlaceholderText(self.tr("e.g. {source}_{start}-{end}_{label}"))
         self.txt_custom_template.setVisible(False)
 
         self.combo_template.currentIndexChanged.connect(self._on_template_changed)
@@ -262,10 +261,8 @@ class PasteRangesDialog(QDialog):
             self.table_preview.setItem(row, 1, QTableWidgetItem(start_str))
 
             # 2: To
-            if tr.is_to_end or tr.end_seconds is None:
-                end_str = self.tr("To End of File")
-            else:
-                end_str = format_seconds_with_fraction(tr.end_seconds)
+            end = self.total_duration if tr.is_to_end or tr.end_seconds is None else tr.end_seconds
+            end_str = format_seconds_with_fraction(end) if end is not None else "end"
             self.table_preview.setItem(row, 2, QTableWidgetItem(end_str))
 
             # 3: Duration
@@ -347,7 +344,7 @@ class PasteRangesDialog(QDialog):
         ]
 
     def _select_initial_template(self, template: str | None) -> None:
-        """Starts with the template of the Cut tab; its default means "follow the labels" here."""
+        """Starts with the template of the Cut tab; the default of both adds the label, if there is one."""
         if template in (None, "", "auto", "{source}_{start}-{end}"):
             return
         index = self.combo_template.findData(template)
@@ -409,7 +406,7 @@ class PasteRangesDialog(QDialog):
         """Returns the effective naming template chosen in the dialog."""
         chosen = self.combo_template.currentData() if hasattr(self, "combo_template") else "auto"
         if chosen == "custom":
-            return self.txt_custom_template.text().strip() or "{source}_{start}-{end}"
+            return self.txt_custom_template.text().strip() or "auto"
         return chosen or "auto"
 
     def _on_add_to_queue_clicked(self) -> None:
@@ -434,18 +431,13 @@ class PasteRangesDialog(QDialog):
         """Refreshes all texts dynamically."""
         self.setWindowTitle(self.tr("Paste Range List"))
         self.lbl_help.setText(
-            self.tr("Enter one range per line. Examples:\n00:01:00 - 00:02:30 Intro\n00:05:00 to 00:07:00 Questions\n01:10:00 to end Summary")
+            self.tr("Enter one range per line. The text after the times is the label: your own description, added to the file name. Examples:\n00:01:00 - 00:02:30 Intro\n00:05:00 to 00:07:00 Questions\n01:10:00 to end Summary")
         )
         self.lbl_input_title.setText(self.tr("Paste Range List"))
         self.lbl_preview_title.setText(self.tr("Parsed Ranges Preview:"))
         self.lbl_template.setText(self.tr("Naming Template:"))
         self.combo_template.blockSignals(True)
-        self.combo_template.setItemText(0, self.tr("Default (with label: {index}_{label}_{start}-{end}, without: {source}_{start}-{end})"))
-        self.combo_template.setItemText(1, "{source}_{start}-{end}")
-        self.combo_template.setItemText(2, "{index}_{label}_{start}-{end}")
-        self.combo_template.setItemText(3, "{label}_{start}-{end}")
-        self.combo_template.setItemText(4, "{source}_{index}")
-        self.combo_template.setItemText(5, self.tr("Custom Pattern"))
+        self.combo_template.setItemText(self.combo_template.findData("custom"), self.tr("Custom Pattern"))
         self.combo_template.blockSignals(False)
 
         headers = [
@@ -458,6 +450,9 @@ class PasteRangesDialog(QDialog):
             self.tr("Warnings / Status"),
         ]
         self.table_preview.setHorizontalHeaderLabels(headers)
+        self.table_preview.horizontalHeaderItem(4).setToolTip(
+            self.tr("Your own description of the cut. It becomes a part of the file name.")
+        )
 
         self.btn_cancel.setText(self.tr("Cancel"))
         self.btn_add_to_queue.setText(self.tr("Add to Queue"))
@@ -468,5 +463,5 @@ class PasteRangesDialog(QDialog):
             self.tr("00:01:00 - 00:02:30 Intro\n00:05:00 to 00:07:15 Interview\n01:10:00 to end Outro")
         )
         self.txt_custom_template.setAccessibleName(self.tr("Custom Naming Template Pattern"))
-        self.txt_custom_template.setPlaceholderText(self.tr("e.g. {index}_{label}_{start}-{end}"))
+        self.txt_custom_template.setPlaceholderText(self.tr("e.g. {source}_{start}-{end}_{label}"))
         self._on_text_changed()

@@ -65,9 +65,16 @@ def test_every_cut_template_gives_the_previewed_file_and_no_placeholder(tmp_path
     assert "{" not in preview and "}" not in preview
 
 
-def test_source_template_is_not_replaced_when_there_is_a_label(tmp_path):
-    view, qm = _view(tmp_path)
+def test_the_default_name_ends_with_the_label(tmp_path):
+    """The label typed next to the times was left out of the name, without a word."""
+    view, qm = _view(tmp_path, label="Mój opis")
     assert view.combo_cut_template.currentData() == "{source}_{start}-{end}"
+    assert view.lbl_filename_preview.text() == "song_00h00m01s-00h00m02s_Mój_opis.wav"
+    assert _cut_and_list(view, qm, tmp_path) == ["song_00h00m01s-00h00m02s_Mój_opis.wav"]
+
+
+def test_the_default_name_without_a_label_is_source_start_end(tmp_path):
+    view, qm = _view(tmp_path, label="")
     assert _cut_and_list(view, qm, tmp_path) == ["song_00h00m01s-00h00m02s.wav"]
 
 
@@ -90,7 +97,7 @@ def test_preview_shows_every_file_when_several_formats_are_chosen(tmp_path):
 
 
 def test_preview_knows_about_a_file_already_in_the_folder(tmp_path):
-    view, qm = _view(tmp_path)
+    view, qm = _view(tmp_path, label="")
     assert view.lbl_filename_preview.text() == "song_00h00m01s-00h00m02s.wav"
     assert _cut_and_list(view, qm, tmp_path) == ["song_00h00m01s-00h00m02s.wav"]
     QCoreApplication.processEvents()
@@ -98,7 +105,7 @@ def test_preview_knows_about_a_file_already_in_the_folder(tmp_path):
 
 
 def test_preview_follows_the_output_folder(tmp_path):
-    view, _ = _view(tmp_path)
+    view, _ = _view(tmp_path, label="")
     other = tmp_path / "other"
     other.mkdir()
     (other / "song_00h00m01s-00h00m02s.wav").write_bytes(b"x")
@@ -144,7 +151,6 @@ def _cut_from_paste_window(view: CutView, qm: QueueManager, tmp_path: Path, choo
 
 PASTE_TEMPLATES = [
     "auto",
-    "{source}_{start}-{end}",
     "{index}_{label}_{start}-{end}",
     "{label}_{start}-{end}",
     "{source}_{index}",
@@ -156,6 +162,7 @@ def test_every_paste_template_gives_the_previewed_files(tmp_path, template):
     view, qm = _view(tmp_path, label="")
 
     def choose(dialog: PasteRangesDialog) -> None:
+        assert dialog.combo_template.findData(template) >= 0
         dialog.combo_template.setCurrentIndex(dialog.combo_template.findData(template))
 
     previewed, files = _cut_from_paste_window(view, qm, tmp_path, choose)
@@ -218,7 +225,25 @@ def test_default_paste_view_template_keeps_labels_in_names():
     assert dialog.get_selected_template() == "auto"
     dialog.txt_ranges_input.setPlainText("00:00:01 - 00:00:02 Intro")
     QCoreApplication.processEvents()
-    assert dialog.table_preview.item(0, 5).text() == "01_Intro_00h00m01s-00h00m02s.wav"
+    assert dialog.table_preview.item(0, 5).text() == "src_00h00m01s-00h00m02s_Intro.wav"
+    dialog.txt_ranges_input.setPlainText("00:00:01 - 00:00:02")
+    QCoreApplication.processEvents()
+    assert dialog.table_preview.item(0, 5).text() == "src_00h00m01s-00h00m02s.wav"
+
+
+def test_a_typed_pattern_without_a_label_stays_without_it():
+    dialog = PasteRangesDialog(source_path=Path("src.wav"), total_duration=60.0, target_ext="wav")
+    dialog.combo_template.setCurrentIndex(dialog.combo_template.findData("custom"))
+    dialog.txt_ranges_input.setPlainText("00:00:01 - 00:00:02 Intro")
+    QCoreApplication.processEvents()
+    assert dialog.table_preview.item(0, 5).text() == "src_00h00m01s-00h00m02s_Intro.wav"  # nothing typed yet
+    dialog.txt_custom_template.setText("{source}_{start}-{end}")
+    assert dialog.table_preview.item(0, 5).text() == "src_00h00m01s-00h00m02s.wav"
+
+
+def test_the_paste_window_says_what_a_label_is():
+    dialog = PasteRangesDialog(source_path=Path("src.wav"), total_duration=60.0, target_ext="wav")
+    assert "label" in dialog.lbl_help.text() and "file name" in dialog.lbl_help.text()
 
 
 def test_every_merge_template_is_filled_in(tmp_path):

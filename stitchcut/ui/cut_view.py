@@ -101,6 +101,9 @@ from stitchcut.ui.theme import set_tone
 
 logger = logging.getLogger(__name__)
 
+# Saved like this in workspace.json since the first version.
+_DEFAULT_TEMPLATE = "{source}_{start}-{end}"
+
 
 def _probe_cut_source(path: Path, ffmpeg_bin: str):
     """Worker thread: the source's metadata; DamagedSamplesError when it holds NaN or infinity."""
@@ -316,7 +319,7 @@ class CutView(QWidget):
         self.layout_template = FlowLayout()
         self.lbl_cut_template = QLabel("Cut Naming Template:")
         self.combo_cut_template = DropDownList()
-        self.combo_cut_template.addItem("{source}_{start}-{end}", "{source}_{start}-{end}")
+        self.combo_cut_template.addItem("{source}_{start}-{end}_{label}", _DEFAULT_TEMPLATE)
         self.combo_cut_template.addItem("{index}_{label}_{start}-{end}", "{index}_{label}_{start}-{end}")
         self.combo_cut_template.addItem("{label}_{start}-{end}", "{label}_{start}-{end}")
         self.combo_cut_template.addItem("{source}_{idx}_{start}-{end}_{label}", "{source}_{idx}_{start}-{end}_{label}")
@@ -1064,6 +1067,8 @@ class CutView(QWidget):
         cut_mode = CutMode.ORIGINAL
         selected_formats = self._get_selected_formats()
         chosen_template = template if template is not None else self.combo_cut_template.currentData()
+        if template is None and chosen_template == _DEFAULT_TEMPLATE:
+            chosen_template = "auto"  # the default adds the label, if there is one
         task_template = effective_cut_template(chosen_template, bool(label_for_name(time_range.label)))
 
         mp3_cfg = MP3Config(
@@ -1389,6 +1394,9 @@ class CutView(QWidget):
         self.chk_to_end.setText(self.tr("To End of File"))
         self.lbl_label.setText(self.tr("Label / Title (optional):"))
         self.txt_label.setAccessibleName(self.tr("Label / Title"))
+        label_hint = self.tr("Your own description of the cut. It becomes a part of the file name.")
+        self.lbl_label.setToolTip(label_hint)
+        self.txt_label.setToolTip(label_hint)
         self.btn_paste_ranges.setText(self.tr("Paste Range List..."))
 
         self.group_formats.setTitle(with_visible_ampersand(self.tr("Output Formats & Profiles")))

@@ -171,9 +171,9 @@ class TestFFmpegIntegrationCut:
 
         assert len(created_files) == 3
         # Check names
-        assert "01_Wstęp_00h00m01s-00h00m04s.wav" in created_files[0].name
-        assert "02_Część_główna_00h00m05s-00h00m09s.wav" in created_files[1].name
-        assert "03_Podsumowanie_00h00m10s-end.wav" in created_files[2].name
+        assert "master_recording_00h00m01s-00h00m04s_Wstęp.wav" in created_files[0].name
+        assert "master_recording_00h00m05s-00h00m09s_Część_główna.wav" in created_files[1].name
+        assert "master_recording_00h00m10s-end_Podsumowanie.wav" in created_files[2].name
 
         # Check durations
         m1 = probe_media_file(created_files[0])

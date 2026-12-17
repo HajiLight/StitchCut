@@ -51,7 +51,7 @@ def test_the_paste_window_names_it_the_same(tmp_path):
     dlg = PasteRangesDialog(source_path=source, total_duration=12.0, template="auto", target_ext="wav",
                             initial_text="11 - 12.04 A\n11 - 11.5 B")
     assert [dlg.table_preview.item(r, 5).text() for r in range(2)] == [
-        "01_A_00h00m11s-00h00m12s.wav", "02_B_00h00m11s-00h00m11.500s.wav"]
+        "nagranie_00h00m11s-00h00m12s_A.wav", "nagranie_00h00m11s-00h00m11.500s_B.wav"]
 
 
 @pytest.mark.parametrize(

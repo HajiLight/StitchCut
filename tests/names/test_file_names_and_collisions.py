@@ -111,12 +111,12 @@ class TestTemplateRendering:
     def test_render_cut_with_label(self):
         tr = TimeRange(start_seconds=3600.0, end_seconds=3900.0, label="Interview Part")
         res = render_cut_filename_template(None, "podcast.wav", 2, tr, ".flac")
-        assert res == "02_Interview_Part_01h00m00s-01h05m00s.flac"
+        assert res == "podcast_01h00m00s-01h05m00s_Interview_Part.flac"
 
     def test_render_cut_to_end(self):
         tr = TimeRange(start_seconds=7200.0, end_seconds=None, is_to_end=True, label="Outro")
         res = render_cut_filename_template(None, "stream.m4a", 5, tr, ".m4a")
-        assert res == "05_Outro_02h00m00s-end.m4a"
+        assert res == "stream_02h00m00s-end_Outro.m4a"
 
 
 class TestCollisionResolution:
