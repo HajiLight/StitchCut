@@ -549,7 +549,10 @@ class CutView(QWidget):
         "Analyzing file..." and cutting stays disabled.
         """
         self._reset_completed_state()
+        previous = self._source_path
         self._source_path = quick_resolve(path)
+        if previous is not None and previous != self._source_path:
+            self._clear_what_belonged_to(previous)
         self._source_metadata = None
         self._source_probe_token += 1
         self._source_probe_pending = True
@@ -573,6 +576,19 @@ class CutView(QWidget):
         job.failed.connect(partial(self._on_source_probe_failed, token, job))
         self._source_probe_jobs.append(job)
         job.start()
+
+    def _clear_what_belonged_to(self, previous: Path) -> None:
+        """Another recording starts with its own range, no label and its own folder.
+
+        The output folder moves along only while it is the folder of the previous recording, as
+        the program puts it there; a folder chosen by the user stays.
+        """
+        self.txt_label.clear()
+        self.txt_start_time.setText("00:00:00")
+        self.txt_end_time.setText(self._end_text_set_by_program)  # the length of the new file replaces it
+        folder = self.txt_output_dir.text().strip()
+        if folder and quick_resolve(folder) == previous.parent and quick_exists(self._source_path, if_unknown=True):
+            self.txt_output_dir.setText(str(self._source_path.parent))
 
     @property
     def is_probing_source(self) -> bool:
@@ -637,7 +653,7 @@ class CutView(QWidget):
                 f"{self.tr('Video:')}{video_notice}" if is_video_src else ""
             )
             self.lbl_source_meta.setText(f"{self.tr('Duration:')} {dur_str} | {self.tr('Size:')} {size_mb:.2f} MB | {audio_info} | {video_info}".strip(" |"))
-            if meta.cut_end > 0 and not self.chk_to_end.isChecked():
+            if meta.cut_end > 0:  # also under a ticked "To End of File": the field counts again after unticking
                 try:
                     cur_end = parse_time_to_seconds(self.txt_end_time.text().strip())
                 except ValueError:
