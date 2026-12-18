@@ -1021,6 +1021,12 @@ def probe_media_file(
             audio_streams[0] = corrected
             duration = corrected.duration or duration
 
+    if not audio_streams and not video_streams:
+        # e.g. lyrics: FFmpeg takes a damaged file that begins with "[" for them.
+        raise RuntimeError(
+            f"ffprobe error reading '{path_obj.name}': Invalid data found when processing input (no sound and no picture)"
+        )
+
     meta = MediaMetadata(
         path=path_obj,
         format_name=format_name,

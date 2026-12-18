@@ -16,13 +16,14 @@ All tests use real FFmpeg/ffprobe and a real corrupt file (random bytes).
 
 from __future__ import annotations
 
-import os
+import random
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
+from stitchcut.core.audio_metadata import probe_media_file
 from stitchcut.core.models import MergeTaskConfig, TaskItem, TaskStatus, TaskType
 from stitchcut.services.ffmpeg_builder import build_merge_command
 from stitchcut.services.queue_manager import QueueManager
@@ -44,9 +45,9 @@ def _tone(path: Path, seconds: float = 1.0) -> Path:
     return path
 
 
-def _corrupt(path: Path) -> Path:
+def _corrupt(path: Path, first_byte: bytes = b"\0") -> Path:
     """A file with a media extension whose content no demuxer recognises."""
-    path.write_bytes(os.urandom(8192))
+    path.write_bytes(first_byte + random.Random(1).randbytes(8191))
     return path
 
 
@@ -84,6 +85,16 @@ def test_unreadable_input_aborts_command_build_with_file_name_and_reason(tmp_pat
     assert FFPROBE_REASON in message, message
     # Nothing was left behind for a command that will never run.
     assert not list(tmp_path.glob("concat_*.txt"))
+
+
+@requires_ffmpeg
+def test_damage_that_looks_like_a_song_text_is_not_one_second_of_silence(tmp_path):
+    """FFmpeg takes a damaged file that begins with "[" for lyrics: no sound, no picture, no error."""
+    broken = _corrupt(tmp_path / "broken.mp3", first_byte=b"[")
+    with pytest.raises(RuntimeError, match=FFPROBE_REASON):
+        probe_media_file(broken)
+    with pytest.raises(RuntimeError, match="broken.mp3"):
+        build_merge_command(MergeTaskConfig(input_paths=(_tone(tmp_path / "good.wav"), broken), output_path=tmp_path / "m.flac"), temp_dir=tmp_path)
 
 
 @requires_ffmpeg
