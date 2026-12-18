@@ -216,4 +216,22 @@ def test_the_buttons_of_the_cut_result_open_the_file_and_its_folder(tmp_path, op
     assert view.btn_open_output_file.isVisible()
     click(view.btn_open_output_file)
     click(view.btn_open_output_dir_success)
-    assert opened == [("file", result), ("folder", tmp_path / "out")]
+    assert opened == [("file", result), ("folder", result)]  # the folder with the result selected
+
+
+@pytest.mark.parametrize("tab", ["cut", "merge"])
+def test_the_folder_button_of_a_result_selects_it_also_after_the_folder_field_changed(tmp_path, opened, tab):
+    """It opened the folder of the field, with nothing selected: the result had to be looked for."""
+    from stitchcut.ui.cut_view import CutView
+
+    view = (CutView if tab == "cut" else MergeView)(queue_manager=QueueManager(config_dir=tmp_path / "cfg"))
+    result = write_wav(tmp_path / "wynik.wav")
+    other = tmp_path / "inny"
+    other.mkdir()
+    view.txt_output_dir.setText(str(other))
+    view._last_output_path = result
+    click(view.btn_open_output_dir_success)
+    click(view.btn_open_output_dir)  # the button next to the field opens the field's folder, as before
+    result.unlink()
+    click(view.btn_open_output_dir_success)  # moved or deleted in the meantime: the folder alone
+    assert opened == [("folder", result), ("folder", other), ("folder", other)]

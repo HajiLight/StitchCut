@@ -480,7 +480,7 @@ class CutView(QWidget):
 
         self.btn_browse_output_dir.clicked.connect(self._on_browse_output_dir_clicked)
         self.btn_open_output_dir.clicked.connect(self._on_open_output_dir_clicked)
-        self.btn_open_output_dir_success.clicked.connect(self._on_open_output_dir_clicked)
+        self.btn_open_output_dir_success.clicked.connect(self._on_show_result_clicked)
         self.btn_open_output_file.clicked.connect(self._on_open_output_file_clicked)
 
         self.btn_add_to_queue.clicked.connect(self._on_add_to_queue_clicked)
@@ -1015,6 +1015,18 @@ class CutView(QWidget):
             except OPEN_ERRORS as e:
                 logger.error("[CutView] Failed opening folder %s: %s", out_dir, e)
                 warn_could_not_open(self, out_dir, e, is_folder=True)
+
+    def _on_show_result_clicked(self) -> None:
+        """Opens the folder of the result with the result selected; without it, the output folder."""
+        result = self._last_output_path
+        if result is None or not quick_exists(result, if_unknown=False):
+            self._on_open_output_dir_clicked()
+            return
+        try:
+            show_in_file_manager(result)
+        except OPEN_ERRORS as e:
+            logger.error("[CutView] Failed opening folder of %s: %s", result, e)
+            warn_could_not_open(self, result, e, is_folder=True)
 
     def _on_open_output_file_clicked(self) -> None:
         if self._last_output_path and quick_exists(self._last_output_path, if_unknown=False):

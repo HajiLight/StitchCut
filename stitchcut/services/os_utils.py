@@ -1,13 +1,14 @@
 """Operating system integration utilities for cross-platform file management.
 
 Supports:
-- Windows (explorer.exe /select, os.startfile)
+- Windows (SHOpenFolderAndSelectItems, os.startfile)
 - Linux (DBus org.freedesktop.FileManager1, xdg-open)
 - Paths are handled as pathlib.Path and converted for the system only when launched.
 """
 
 from __future__ import annotations
 
+import ctypes
 import logging
 import os
 from pathlib import Path
@@ -18,6 +19,33 @@ import sys
 from stitchcut.core.process_utils import launch_gui, run_process
 
 logger = logging.getLogger(__name__)
+
+
+def _select_in_explorer(path: str) -> None:
+    """Opens the folder of ``path`` in Explorer with the item selected; OSError when Windows refuses.
+
+    "explorer /select,<path>" only starts a process: when Explorer cannot use the path it shows
+    "This PC" or nothing at all, and the program never hears about it.
+    """
+    ole32, shell32 = ctypes.OleDLL("ole32"), ctypes.OleDLL("shell32")  # a failed HRESULT raises OSError
+    shell32.SHParseDisplayName.argtypes = (
+        ctypes.c_wchar_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_void_p), ctypes.c_ulong, ctypes.c_void_p,
+    )
+    shell32.SHOpenFolderAndSelectItems.argtypes = (ctypes.c_void_p, ctypes.c_uint, ctypes.c_void_p, ctypes.c_ulong)
+    ole32.CoTaskMemFree.argtypes = (ctypes.c_void_p,)
+    ole32.CoTaskMemFree.restype = None
+    ole32.CoUninitialize.restype = None
+
+    ole32.CoInitialize(None)  # the window's thread has COM already (Qt); then this only counts up
+    try:
+        item = ctypes.c_void_p()
+        shell32.SHParseDisplayName(path, None, ctypes.byref(item), 0, None)
+        try:
+            shell32.SHOpenFolderAndSelectItems(item, 0, None, 0)
+        finally:
+            ole32.CoTaskMemFree(item)
+    finally:
+        ole32.CoUninitialize()
 
 
 def show_in_file_manager(target: Path | str) -> None:
@@ -39,10 +67,13 @@ def show_in_file_manager(target: Path | str) -> None:
         normpath = os.path.normpath(str(path_obj))
         try:
             if path_obj.is_file():
-                cmd = ["explorer", "/select,", normpath]
-                logger.info("[os_utils] show_in_file_manager (Windows file selection): API=launch_gui, cmd=%s, target=%s", cmd, normpath)
-                proc = launch_gui(cmd)
-                logger.info("[os_utils] Windows Explorer launched with PID: %s", getattr(proc, "pid", "N/A"))
+                logger.info("[os_utils] show_in_file_manager (Windows file selection): target=%s", normpath)
+                try:
+                    _select_in_explorer(normpath)
+                except OSError as e:
+                    # The folder without the selection is better than a message alone.
+                    logger.warning("[os_utils] Explorer did not select %s (%s); opening its folder", normpath, e)
+                    os.startfile(os.path.dirname(normpath))
             else:
                 logger.info("[os_utils] show_in_file_manager (Windows directory): API=os.startfile, target=%s", normpath)
                 os.startfile(normpath)
