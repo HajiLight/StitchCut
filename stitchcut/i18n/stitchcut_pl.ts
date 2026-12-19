@@ -1927,8 +1927,8 @@
     </message>
     <message>
         <location filename="../ui/paste_ranges_dialog.py" line="267" />
-        <source>lines with errors will be skipped ({0})</source>
-        <translation>linie z błędami zostaną pominięte ({0})</translation>
+        <source>lines with errors will be skipped and left here to correct ({0})</source>
+        <translation>linie z błędami zostaną pominięte i poczekają tu na poprawkę ({0})</translation>
     </message>
     <message>
         <location filename="../ui/paste_ranges_dialog.py" line="269" />

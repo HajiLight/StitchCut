@@ -140,7 +140,8 @@ class CutView(QWidget):
         self._source_damage_text = ""
         self._active_task_ids: list[str] = []
         self._active_cut_task_id: str | None = None
-        self._draft_ranges_text: str = ""
+        # Pasted lists that were not cut yet, by recording; kept until the program ends.
+        self._unused_range_lists: dict[Path, str] = {}
         # What the program itself put in the end field: a new file replaces only that, never an
         # end the user typed or the last session left there.
         self._end_text_set_by_program = "00:01:00"
@@ -986,10 +987,11 @@ class CutView(QWidget):
     def _planned_output_names(self, ranges: list[TimeRange], template: str) -> list[list[str]]:
         """File names of each range, exactly as _enqueue_range_list would create them."""
         reserved: set[Path] = set()
+        folder = self._output_folder()
         return [
             [
                 task.output_path.name
-                for task in self._create_cut_task_items(tr, index=i + 1, template=template, reserved_paths=reserved)
+                for task in self._create_cut_task_items(tr, i + 1, template, reserved, folder)
             ]
             for i, tr in enumerate(ranges)
         ]
@@ -1060,20 +1062,31 @@ class CutView(QWidget):
         # The extension "Original" gives: of the codec for a film or a file named as another format.
         target_ext = self._original_output_ext() or "wav"
         template = self.combo_cut_template.currentData()
+        source = self._source_path
 
         dialog = PasteRangesDialog(
-            source_path=self._source_path,
+            source_path=source,
             total_duration=total_dur,
             template=template,
             target_ext=target_ext,
             parent=self,
+            initial_text=self._unused_range_lists.get(source, ""),
             plan_output_names=self._planned_output_names,
         )
-        if dialog.exec() == PasteRangesDialog.DialogCode.Accepted:
-            ranges = dialog.parsed_ranges
-            if ranges:
-                self._enqueue_range_list(ranges, run_now=dialog.run_now, template=dialog.get_selected_template())
+        accepted = dialog.exec() == PasteRangesDialog.DialogCode.Accepted
+        # Kept before the list is used: closing the window, a wrong folder or a name that is too
+        # long must not cost the user the whole list.
+        self._unused_range_lists[source] = dialog.txt_ranges_input.toPlainText()
+        if accepted and dialog.parsed_ranges and self._enqueue_range_list(
+            dialog.parsed_ranges, run_now=dialog.run_now, template=dialog.get_selected_template()
+        ):
+            # Only what was used is gone: a line with an error waits here for its correction.
+            self._unused_range_lists[source] = dialog.lines_with_errors()
         dialog.deleteLater()  # this tab would keep every opened copy until the program ends
+
+    def _output_folder(self) -> Path:
+        assert self._source_path is not None
+        return quick_resolve(self.txt_output_dir.text().strip() or self._source_path.parent)
 
     def _create_cut_task_items(
         self,
@@ -1081,16 +1094,17 @@ class CutView(QWidget):
         index: int = 1,
         template: str | None = None,
         reserved_paths: set[Path] | None = None,
+        out_dir: Path | None = None,
     ) -> list[TaskItem]:
         """Creates one task per selected format, each with an output path of its own.
 
         ``reserved_paths`` is shared by the calls of one batch: the files do not exist yet,
         so only this set can tell that a path is already promised to another task.
+        ``out_dir``: the _output_folder() of a batch, so the disk is asked for it once, not per range.
         """
         assert self._source_path is not None
         taken_paths = reserved_paths if reserved_paths is not None else set()
-        folder_text = self.txt_output_dir.text().strip()
-        out_dir = quick_resolve(folder_text) if folder_text else quick_resolve(self._source_path.parent)
+        out_dir = out_dir or self._output_folder()
         # One mode: the formats below decide whether the audio is copied or converted.
         cut_mode = CutMode.ORIGINAL
         selected_formats = self._get_selected_formats()
@@ -1203,18 +1217,20 @@ class CutView(QWidget):
                 return False
         return True
 
-    def _enqueue_range_list(self, ranges: list[TimeRange], run_now: bool = False, template: str | None = None) -> None:
+    def _enqueue_range_list(self, ranges: list[TimeRange], run_now: bool = False, template: str | None = None) -> bool:
+        """Puts one task per range and format into the queue; False when nothing was added."""
         if not self._output_folder_is_usable():
-            return
+            return False
         enqueued_ids: list[str] = []
         reserved_paths: set[Path] = set()
+        folder = self._output_folder()
         batch = [
             task
             for idx, tr in enumerate(ranges)
-            for task in self._create_cut_task_items(tr, index=idx + 1, template=template, reserved_paths=reserved_paths)
+            for task in self._create_cut_task_items(tr, idx + 1, template, reserved_paths, folder)
         ]
         if not self._output_names_are_usable(batch):
-            return
+            return False
         for t in batch:
             enqueued_ids.append(self.queue_manager.add_task(t, run_now=False))
 
@@ -1233,6 +1249,7 @@ class CutView(QWidget):
                 self.tr("Information"),
                 self.tr("Added {0} tasks to queue").format(len(enqueued_ids)),
             )
+        return True
 
     def _on_add_to_queue_clicked(self) -> None:
         tr = self._get_current_time_range()

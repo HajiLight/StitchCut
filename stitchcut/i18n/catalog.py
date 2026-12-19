@@ -94,7 +94,7 @@ POLISH_TRANSLATIONS: dict[str, str] = {
     # Paste Ranges: summary
     "Negative time": "Ujemny czas",
     "{0} to cut": "{0} do wycięcia",
-    "lines with errors will be skipped ({0})": "linie z błędami zostaną pominięte ({0})",
+    "lines with errors will be skipped and left here to correct ({0})": "linie z błędami zostaną pominięte i poczekają tu na poprawkę ({0})",
     "overlapping ranges ({0})": "nakładające się zakresy ({0})",
 
     # Merge View

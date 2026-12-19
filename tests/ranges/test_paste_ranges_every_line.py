@@ -48,12 +48,12 @@ def test_summary_is_a_readable_sentence_in_both_languages():
     set_application_language("en")
     dialog = _dialog("garbage\n00:00:10 - 00:00:30 A\n00:00:20 - 00:00:40 B")
     assert dialog.lbl_status_summary.text() == (
-        "2 ranges to cut, lines with errors will be skipped (1), overlapping ranges (2)"
+        "2 ranges to cut, lines with errors will be skipped and left here to correct (1), overlapping ranges (2)"
     )
     set_application_language("pl")
     dialog = _dialog("garbage\n00:00:10 - 00:00:30 A\n00:00:20 - 00:00:40 B")
     assert dialog.lbl_status_summary.text() == (
-        "2 zakresy do wycięcia, linie z błędami zostaną pominięte (1), nakładające się zakresy (2)"
+        "2 zakresy do wycięcia, linie z błędami zostaną pominięte i poczekają tu na poprawkę (1), nakładające się zakresy (2)"
     )
 
 

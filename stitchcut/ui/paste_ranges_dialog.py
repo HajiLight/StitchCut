@@ -6,8 +6,8 @@ import logging
 from pathlib import Path
 from typing import Callable
 
-from PySide6.QtCore import QEvent, Qt, QTimer
-from PySide6.QtGui import QResizeEvent
+from PySide6.QtCore import QEvent, QModelIndex, QPersistentModelIndex, Qt, QTimer
+from PySide6.QtGui import QResizeEvent, QTextCursor
 from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
@@ -16,6 +16,8 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QSplitter,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
     QTableWidget,
     QTableWidgetItem,
     QTextEdit,
@@ -50,6 +52,14 @@ logger = logging.getLogger(__name__)
 _LIVE_PREVIEW_MAX_LINES = 200
 _PREVIEW_PAUSE_MS = 300
 _NAME_COLUMN_WIDTH = 300
+
+
+class _ElideAtTheEnd(QStyledItemDelegate):
+    """A sentence that does not fit loses its end; without the middle it could not be read."""
+
+    def initStyleOption(self, option: QStyleOptionViewItem, index: QModelIndex | QPersistentModelIndex) -> None:
+        super().initStyleOption(option, index)
+        option.textElideMode = Qt.TextElideMode.ElideRight
 
 
 class PasteRangesDialog(QDialog):
@@ -88,7 +98,9 @@ class PasteRangesDialog(QDialog):
         self._init_ui()
         self._select_initial_template(template)
         if initial_text:
-            self.txt_ranges_input.setPlainText(initial_text)
+            # With the cursor in an empty last line: a list pasted now must not join an old line.
+            self.txt_ranges_input.setPlainText(initial_text.rstrip("\n") + "\n")
+            self.txt_ranges_input.moveCursor(QTextCursor.MoveOperation.End)
         self.retranslate_ui()
         self._on_text_changed()
 
@@ -172,6 +184,7 @@ class PasteRangesDialog(QDialog):
         # wrap on, a name with spaces showed only its first words.  The tooltip has all of it.
         self.table_preview.setWordWrap(False)
         self.table_preview.setTextElideMode(Qt.TextElideMode.ElideMiddle)
+        self.table_preview.setItemDelegateForColumn(6, _ElideAtTheEnd(self.table_preview))  # the status
         self.table_preview.verticalHeader().setVisible(False)
         header = self.table_preview.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
@@ -314,11 +327,11 @@ class PasteRangesDialog(QDialog):
 
         summary = [self.tr("{0} to cut").format(format_range_count(len(ranges), self.tr))]
         if bad_line_count:
-            summary.append(self.tr("lines with errors will be skipped ({0})").format(bad_line_count))
+            summary.append(self.tr("lines with errors will be skipped and left here to correct ({0})").format(bad_line_count))
         if overlapping:
             summary.append(self.tr("overlapping ranges ({0})").format(len(overlapping)))
         self.lbl_status_summary.setText(", ".join(summary))
-        set_tone(self.lbl_status_summary, "accent", "font-size: 9pt;")
+        set_tone(self.lbl_status_summary, "warning" if bad_line_count else "accent", "font-size: 9pt;")
 
         # A range past the end of the file, or a pattern with a token nobody fills, would only
         # produce failed tasks or wrong names: block it here, before anything is queued.
@@ -337,6 +350,11 @@ class PasteRangesDialog(QDialog):
             self.lbl_status_summary.setText(
                 f"{self.lbl_status_summary.text()} - {self.tr('Range extends beyond file duration')}: {rows}"
             )
+
+    def lines_with_errors(self) -> str:
+        """The lines that gave no range, as they were typed."""
+        lines = parse_range_lines(self.txt_ranges_input.toPlainText(), total_duration=self.total_duration)
+        return "\n".join(line.text for line in lines if line.time_range is None)
 
     def _output_names(self, ranges: list[TimeRange]) -> list[list[str]]:
         """File names each range will give, for the template selected right now."""
