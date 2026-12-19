@@ -71,8 +71,8 @@ class TestRangeParsing:
         assert tr.is_to_end is False
         assert tr.label is None
 
-    def test_label_after_range_with_do_separator(self):
-        tr, warn = parse_range_line("01:12:00 do 01:15:30 Wywiad z gościem")
+    def test_label_after_range(self):
+        tr, warn = parse_range_line("01:12:00 - 01:15:30 Wywiad z gościem")
         assert warn is None
         assert tr is not None
         assert tr.start_seconds == 4320.0
@@ -97,8 +97,8 @@ class TestRangeParsing:
         assert tr.label == "Podsumowanie"
 
     def test_end_tokens_variants(self):
-        for token in ["do końca", "do konca", "end", "to end", "eof"]:
-            line = f"01:00:00 to {token}"
+        for token in ["end", "END", "koniec"]:
+            line = f"01:00:00 - {token}"
             tr, warn = parse_range_line(line)
             assert warn is None, f"Failed for token {token}"
             assert tr is not None
@@ -122,7 +122,7 @@ class TestRangeParsing:
         text = """
         # Komentarz
         00:05:10 - 00:08:20
-        01:12:00 do 01:15:30 Wywiad z gościem
+        01:12:00 - 01:15:30 Wywiad z gościem
 
         Część 1: Wstęp | 00:00:00 - 00:04:15
         16:06:29 - koniec Podsumowanie

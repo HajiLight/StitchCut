@@ -222,7 +222,7 @@ POLISH_TRANSLATIONS: dict[str, str] = {
 
     # Paste Ranges Dialog
     "Paste Range List": "Wklej listę zakresów",
-    "Enter one range per line. The text after the times is the label: your own description, added to the file name. Examples:\n00:01:00 - 00:02:30 Intro\n00:05:00 to 00:07:00 Questions\n01:10:00 to end Summary": "Wprowadź jeden zakres na linię. Tekst po czasach to etykieta: Twój własny opis, dodawany do nazwy pliku. Przykłady:\n00:01:00 - 00:02:30 Wstęp\n00:05:00 do 00:07:00 Pytania\n01:10:00 do końca Podsumowanie",
+    "One range per line: the start time, a dash, the end time. Write only the times, without words such as from and to. 00:10:00 is ten minutes, 00:10 is ten seconds.\nInstead of a time you can write start (the beginning of the recording) or end (its end). The text after the times is the label: your own description, added to the file name. Examples:\n00:01:00 - 00:02:30 Intro\nstart - 04:53:25 First part\n01:05:35 - end Summary": "Jeden zakres w linii: czas początku, kreska, czas końca. Wpisuj same czasy, bez słów od i do. 00:10:00 to dziesięć minut, 00:10 to dziesięć sekund.\nZamiast czasu możesz wpisać start (początek nagrania) albo end (jego koniec). Tekst po czasach to etykieta: Twój własny opis, dodawany do nazwy pliku. Przykłady:\n00:01:00 - 00:02:30 Wstęp\nstart - 04:53:25 Pierwsza część\n01:05:35 - end Podsumowanie",
     "Parsed Ranges Preview:": "Podgląd przetworzonych zakresów:",
     "From": "Od",
     "To": "Do",
@@ -323,6 +323,7 @@ POLISH_TRANSLATIONS: dict[str, str] = {
     "Overlap with another range": "Zakres nakłada się na inny",
     "Duplicate range": "Zduplikowany zakres",
     "Invalid format": "Niepoprawny format",
+    "Write it like this: 00:10:00 - 00:20:00 description": "Wpisz tak: 00:10:00 - 00:20:00 opis",
     "Analyzing file...": "Analizowanie pliku...",
     "Ambiguous line: more than one possible range": "Niejednoznaczny wiersz: pasuje do niego więcej niż jeden zakres",
     "No supported media files found in selected folder.": "Nie znaleziono obsługiwanych plików multimedialnych w wybranym folderze.",
@@ -439,7 +440,7 @@ POLISH_TRANSLATIONS: dict[str, str] = {
     "path longer than {0} characters, and long paths are off in Windows": "ścieżka dłuższa niż {0} znaków, a długie ścieżki są wyłączone w Windows",
     "The path of the result is too long for Windows without long paths: {0} characters, at most {1}. Choose a shorter folder or name, or turn on long paths in Windows.": "Ścieżka wyniku jest za długa dla Windows bez długich ścieżek: {0} znaków, najwyżej {1}. Wybierz krótszy folder albo nazwę, albo włącz długie ścieżki w Windows.",
     "e.g. {source}_{start}-{end}_{label}": "np. {source}_{start}-{end}_{label}",
-    "00:01:00 - 00:02:30 Intro\n00:05:00 to 00:07:15 Interview\n01:10:00 to end Outro": "00:01:00 - 00:02:30 Wstęp\n00:05:00 do 00:07:15 Wywiad\n01:10:00 do końca Zakończenie",
+    "00:01:00 - 00:02:30 Intro\nstart - 04:53:25 First part\n01:05:35 - end Outro": "00:01:00 - 00:02:30 Wstęp\nstart - 04:53:25 Pierwsza część\n01:05:35 - end Zakończenie",
 
     # Range Warning Codes & Enums
     "inverted_range": "Odwrócony zakres",

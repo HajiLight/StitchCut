@@ -1789,16 +1789,6 @@
         <translation>Tekst z zakresami</translation>
     </message>
     <message>
-        <location filename="../ui/paste_ranges_dialog.py" line="95" />
-        <location filename="../ui/paste_ranges_dialog.py" line="335" />
-        <source>00:01:00 - 00:02:30 Intro
-00:05:00 to 00:07:15 Interview
-01:10:00 to end Outro</source>
-        <translation>00:01:00 - 00:02:30 Wstęp
-00:05:00 do 00:07:15 Wywiad
-01:10:00 do końca Zakończenie</translation>
-    </message>
-    <message>
         <location filename="../ui/paste_ranges_dialog.py" line="123" />
         <location filename="../ui/paste_ranges_dialog.py" line="337" />
         <source>Custom Naming Template Pattern</source>
@@ -1843,11 +1833,6 @@
         <location filename="../ui/paste_ranges_dialog.py" line="281" />
         <source>Invalid end time</source>
         <translation>Niepoprawny czas końca</translation>
-    </message>
-    <message>
-        <location filename="../ui/paste_ranges_dialog.py" line="283" />
-        <source>Invalid format</source>
-        <translation>Niepoprawny format</translation>
     </message>
     <message>
         <location filename="../ui/paste_ranges_dialog.py" line="302" />
@@ -1961,20 +1946,41 @@
         <translation>np. {source}_{start}-{end}_{label}</translation>
     </message>
     <message>
-        <location filename="../ui/paste_ranges_dialog.py" line="437" />
-        <source>Enter one range per line. The text after the times is the label: your own description, added to the file name. Examples:
-00:01:00 - 00:02:30 Intro
-00:05:00 to 00:07:00 Questions
-01:10:00 to end Summary</source>
-        <translation>Wprowadź jeden zakres na linię. Tekst po czasach to etykieta: Twój własny opis, dodawany do nazwy pliku. Przykłady:
-00:01:00 - 00:02:30 Wstęp
-00:05:00 do 00:07:00 Pytania
-01:10:00 do końca Podsumowanie</translation>
-    </message>
-    <message>
         <location filename="../ui/paste_ranges_dialog.py" line="458" />
         <source>Your own description of the cut. It becomes a part of the file name.</source>
         <translation>Twój własny opis kawałka. Staje się częścią nazwy pliku.</translation>
+    </message>
+    <message>
+        <location filename="../ui/paste_ranges_dialog.py" line="124" />
+        <source>00:01:00 - 00:02:30 Intro
+start - 04:53:25 First part
+01:05:35 - end Outro</source>
+        <translation>00:01:00 - 00:02:30 Wstęp
+start - 04:53:25 Pierwsza część
+01:05:35 - end Zakończenie</translation>
+    </message>
+    <message>
+        <location filename="../ui/paste_ranges_dialog.py" line="450" />
+        <source>One range per line: the start time, a dash, the end time. Write only the times, without words such as from and to. 00:10:00 is ten minutes, 00:10 is ten seconds.
+Instead of a time you can write start (the beginning of the recording) or end (its end). The text after the times is the label: your own description, added to the file name. Examples:
+00:01:00 - 00:02:30 Intro
+start - 04:53:25 First part
+01:05:35 - end Summary</source>
+        <translation>Jeden zakres w linii: czas początku, kreska, czas końca. Wpisuj same czasy, bez słów od i do. 00:10:00 to dziesięć minut, 00:10 to dziesięć sekund.
+Zamiast czasu możesz wpisać start (początek nagrania) albo end (jego koniec). Tekst po czasach to etykieta: Twój własny opis, dodawany do nazwy pliku. Przykłady:
+00:01:00 - 00:02:30 Wstęp
+start - 04:53:25 Pierwsza część
+01:05:35 - end Podsumowanie</translation>
+    </message>
+    <message>
+        <location filename="../ui/paste_ranges_dialog.py" line="383" />
+        <source>Invalid format</source>
+        <translation>Niepoprawny format</translation>
+    </message>
+    <message>
+        <location filename="../ui/paste_ranges_dialog.py" line="386" />
+        <source>Write it like this: 00:10:00 - 00:20:00 description</source>
+        <translation>Wpisz tak: 00:10:00 - 00:20:00 opis</translation>
     </message>
 </context>
 <context>

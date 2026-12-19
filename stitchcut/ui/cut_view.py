@@ -60,6 +60,7 @@ from stitchcut.core.models import (
 )
 from stitchcut.core.time_utils import (
     END_TOKENS,
+    START_TOKENS,
     format_end_of_sound,
     format_seconds_to_time,
     format_seconds_with_fraction,
@@ -708,7 +709,7 @@ class CutView(QWidget):
         is_to_end = self.chk_to_end.isChecked()
 
         try:
-            start_sec = parse_time_to_seconds(start_str)
+            start_sec = 0.0 if start_str.lower() in START_TOKENS else parse_time_to_seconds(start_str)
         except ValueError:
             self.lbl_range_validation.setText(self.tr("Invalid start time"))
             set_tone(self.lbl_range_validation, "error")
@@ -950,7 +951,8 @@ class CutView(QWidget):
 
     def _get_current_time_range(self) -> TimeRange | None:
         try:
-            start_sec = parse_time_to_seconds(self.txt_start_time.text().strip())
+            start_text = self.txt_start_time.text().strip()
+            start_sec = 0.0 if start_text.lower() in START_TOKENS else parse_time_to_seconds(start_text)
             is_to_end = self.chk_to_end.isChecked()
             end_text = self.txt_end_time.text().strip()
             if not is_to_end and end_text.lower() in END_TOKENS:

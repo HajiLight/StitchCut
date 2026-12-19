@@ -12,7 +12,7 @@ def test_parser_handles_over_100_hours_labels_and_all_documented_separators() ->
             [
                 "105:00:00,500\t105:00:01.750\tZażółć gęślą jaźń",
                 "Część 2: O'Connor | 105:00:02 — 105:00:03.250",
-                "105:00:04 DO DO KOŃCA Finał ze spacjami",
+                "105:00:04 - KONIEC Finał ze spacjami",
             ]
         ),
         total_duration=400_000.0,

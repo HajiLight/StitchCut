@@ -133,7 +133,7 @@ class PasteRangesDialog(QDialog):
         self.txt_ranges_input.setTabChangesFocus(True)
         self.txt_ranges_input.setAccessibleName(self.tr("Ranges Input Text"))
         self.txt_ranges_input.setPlaceholderText(
-            self.tr("00:01:00 - 00:02:30 Intro\n00:05:00 to 00:07:15 Interview\n01:10:00 to end Outro")
+            self.tr("00:01:00 - 00:02:30 Intro\nstart - 04:53:25 First part\n01:05:35 - end Outro")
         )
         self.txt_ranges_input.textChanged.connect(self._on_input_edited)
         self.layout_input.addWidget(self.txt_ranges_input)
@@ -398,7 +398,8 @@ class PasteRangesDialog(QDialog):
         self.table_preview.setItem(row, 5, text_item)
         reason = self._format_warning(line.warning) if line.warning else self.tr("Invalid format")
         status_item = QTableWidgetItem(reason)
-        status_item.setToolTip(reason)
+        # The cell is narrow, so the example of a right line is in its tooltip.
+        status_item.setToolTip(f"{reason}\n{self.tr('Write it like this: 00:10:00 - 00:20:00 description')}")
         status_item.setForeground(tone_color("error"))
         self.table_preview.setItem(row, 6, status_item)
 
@@ -463,7 +464,7 @@ class PasteRangesDialog(QDialog):
         """Refreshes all texts dynamically."""
         self.setWindowTitle(self.tr("Paste Range List"))
         self.lbl_help.setText(
-            self.tr("Enter one range per line. The text after the times is the label: your own description, added to the file name. Examples:\n00:01:00 - 00:02:30 Intro\n00:05:00 to 00:07:00 Questions\n01:10:00 to end Summary")
+            self.tr("One range per line: the start time, a dash, the end time. Write only the times, without words such as from and to. 00:10:00 is ten minutes, 00:10 is ten seconds.\nInstead of a time you can write start (the beginning of the recording) or end (its end). The text after the times is the label: your own description, added to the file name. Examples:\n00:01:00 - 00:02:30 Intro\nstart - 04:53:25 First part\n01:05:35 - end Summary")
         )
         self.lbl_input_title.setText(self.tr("Paste Range List"))
         self.lbl_preview_title.setText(self.tr("Parsed Ranges Preview:"))
@@ -493,7 +494,7 @@ class PasteRangesDialog(QDialog):
         self.btn_cut_now.setText(with_visible_ampersand(tr_cut))
         self.txt_ranges_input.setAccessibleName(self.tr("Ranges Input Text"))
         self.txt_ranges_input.setPlaceholderText(
-            self.tr("00:01:00 - 00:02:30 Intro\n00:05:00 to 00:07:15 Interview\n01:10:00 to end Outro")
+            self.tr("00:01:00 - 00:02:30 Intro\nstart - 04:53:25 First part\n01:05:35 - end Outro")
         )
         self.txt_custom_template.setAccessibleName(self.tr("Custom Naming Template Pattern"))
         self.txt_custom_template.setPlaceholderText(self.tr("e.g. {source}_{start}-{end}_{label}"))

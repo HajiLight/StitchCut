@@ -115,7 +115,7 @@ class TestPasteWindowLabels:
         )
 
         # Paste Polish ranges
-        pasted_text = "00:00:01 do końca Podsumowanie\n00:00:00 - 00:00:02 Wstęp"
+        pasted_text = "00:00:01 - koniec Podsumowanie\n00:00:00 - 00:00:02 Wstęp"
         dlg.txt_ranges_input.setPlainText(pasted_text)
         QApplication.processEvents()
 

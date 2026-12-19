@@ -58,9 +58,9 @@ class TestLongAndUnusualTimes:
 class TestPastedRangesParsing:
     """Range list parsing with unusual formats, EOF tokens, labels, and overlaps."""
 
-    def test_natural_polish_do_konca_syntax(self) -> None:
-        """A range to the end in Polish: '16:06:29 - koniec Podsumowanie' or '105:00:04 do końca Podsumowanie'."""
-        parsed, warn = parse_range_line("105:00:04 do końca Podsumowanie")
+    def test_polish_word_for_the_end(self) -> None:
+        """A range to the end in Polish: '16:06:29 - koniec Podsumowanie' or '105:00:04 - koniec Podsumowanie'."""
+        parsed, warn = parse_range_line("105:00:04 - koniec Podsumowanie")
         assert warn is None
         assert parsed is not None
         assert parsed.is_to_end is True
@@ -69,17 +69,15 @@ class TestPastedRangesParsing:
 
 
     def test_dash_variants_and_tabs(self) -> None:
-        """Separators: en-dash (–), em-dash (—), standard hyphen (-), tab (\t), 'do', 'to'."""
+        """Separators: en-dash (–), em-dash (—), standard hyphen (-), tab (\t)."""
         lines = [
             "00:01:00 – 00:02:00 EnDash",
             "00:02:00 — 00:03:00 EmDash",
             "00:03:00\t00:04:00\tTabSeparated",
-            "00:04:00 to 00:05:00 EnglishTo",
-            "00:05:00 do 00:06:00 PolishDo",
         ]
         text = "\n".join(lines)
         ranges, warnings = parse_range_list(text)
-        assert len(ranges) == 5
+        assert len(ranges) == 3
         assert len(warnings) == 0
 
     def test_label_before_and_after_range_with_pipes(self) -> None:

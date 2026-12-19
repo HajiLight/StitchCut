@@ -150,7 +150,7 @@ class TestFFmpegIntegrationCut:
 
         raw_ranges = """
         00:00:01 - 00:00:04 Wstęp
-        Część główna | 00:00:05 do 00:00:09
+        Część główna | 00:00:05 - 00:00:09
         00:00:10 - koniec Podsumowanie
         """
         ranges, warnings = parse_range_list(raw_ranges, total_duration=15.0)

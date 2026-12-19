@@ -4,7 +4,7 @@ Supports:
 - Hours >24h and >99h (e.g. 105:00:00.500)
 - Milliseconds (.ms or ,ms)
 - Multi-token range parsing with labels before/after time boundaries
-- Natural language end-of-file tokens (koniec, do końca, end, to end, eof)
+- The words start / początek and end / koniec in place of a time
 - Range validation and structured warning generation (overlaps, inverted bounds, duration limits)
 - Rejection of non-finite/infinite values (NaN, inf)
 """
@@ -25,48 +25,39 @@ logger = logging.getLogger(__name__)
 
 # Time tokens.  A token never starts or ends inside a word or another number.
 # 1) Clock times: HH:MM:SS or MM:SS (with optional .mmm or ,mmm)
-CLOCK_PATTERN_STR = r"(?<![\w:.,])\d+(?::\d{1,2})+(?:[.,]\d+)?(?![\w:])"
+CLOCK_PATTERN_STR = r"(?<![\w:.,])\d+(?::\d{1,2})+(?:[.,]\d+)?(?![\w:]|[.,]\d)"
 # 2) Pure seconds (e.g. "10", "20.5")
-SECONDS_PATTERN_STR = r"(?<![\w:.,])\d+(?:[.,]\d+)?(?![\w:])"
+SECONDS_PATTERN_STR = r"(?<![\w:.,])\d+(?:[.,]\d+)?(?![\w:]|[.,]\d)"
 # Kept for backwards compatibility of imports.
 TIME_PATTERN_STR = rf"(?:{CLOCK_PATTERN_STR}|{SECONDS_PATTERN_STR})"
 
-# Recognized end-of-file tokens (including 'końca' / 'konca' when preceded by 'do')
-END_TOKENS = (
-    "do końca",
-    "do konca",
-    "końca",
-    "konca",
-    "koniec",
-    "to end",
-    "end",
-    "eof",
-)
-# Whole words only: "endgame" or "koniecznie" is a label, not "to the end".
-END_TOKENS_PATTERN_STR = (
-    r"(?<!\w)(?:"
-    + "|".join(re.escape(tok) for tok in sorted(END_TOKENS, key=len, reverse=True))
-    + r")(?!\w)"
-)
-
-# Separators between start and end of range:
-# Can be -, –, —, − (the minus sign, U+2212), tab, 'do', 'to' with optional surrounding whitespace
-RANGE_SEP_PATTERN_STR = r"\s*(?:[-–—−]|\bdo\b|\bto\b|\t)\s*"
+# The only words a range may hold, in place of a time: the beginning and the end of the recording.
+START_TOKENS = ("start", "początek")
+END_TOKENS = ("end", "koniec")
 
 
-def _range_regex(time_pattern: str) -> re.Pattern[str]:
+def _words_pattern(words: Sequence[str]) -> str:
+    """Whole words only: "endgame" or "koniecznie" is a label, not "to the end"."""
+    return rf"(?<!\w)(?:{'|'.join(words)})(?!\w)"
+
+
+# Between the start and the end: -, –, —, − (the minus sign, U+2212) or a tab, with optional spaces.
+RANGE_SEP_PATTERN_STR = r"\s*[-–—−\t]\s*"
+
+
+def _range_regex(start_pattern: str, time_pattern: str) -> re.Pattern[str]:
     return re.compile(
-        rf"(?P<start>{time_pattern})"
+        rf"(?P<start>{start_pattern})"
         rf"{RANGE_SEP_PATTERN_STR}"
-        rf"(?:(?P<end>{time_pattern})|(?P<eof>{END_TOKENS_PATTERN_STR}))",
+        rf"(?:(?P<end>{time_pattern})|(?P<eof>{_words_pattern(END_TOKENS)}))",
         re.IGNORECASE,
     )
 
 
 _MINUS_CHARS = "-–—−"
-# A minus written right in front of the end time: "5 - -10", "00:05 to -00:10".
+# A minus written right in front of the end time: "5 - -10", "start - -00:10".
 _NEGATIVE_END_REGEX = re.compile(
-    rf"(?:[{_MINUS_CHARS}]|\bdo\b|\bto\b|\t)\s*[{_MINUS_CHARS}](?:{CLOCK_PATTERN_STR}|{SECONDS_PATTERN_STR})",
+    rf"[{_MINUS_CHARS}\t]\s*[{_MINUS_CHARS}](?:{CLOCK_PATTERN_STR}|{SECONDS_PATTERN_STR})",
     re.IGNORECASE,
 )
 
@@ -84,8 +75,11 @@ def _has_minus_in_front(line: str, position: int) -> bool:
 
 _CLOCK_REGEX = re.compile(CLOCK_PATTERN_STR)
 _SECONDS_REGEX = re.compile(SECONDS_PATTERN_STR)
-_CLOCK_RANGE_REGEX = _range_regex(CLOCK_PATTERN_STR)
-_SECONDS_RANGE_REGEX = _range_regex(SECONDS_PATTERN_STR)
+_CLOCK_RANGE_REGEX = _range_regex(CLOCK_PATTERN_STR, CLOCK_PATTERN_STR)
+_SECONDS_RANGE_REGEX = _range_regex(SECONDS_PATTERN_STR, SECONDS_PATTERN_STR)
+_START_PATTERN_STR = rf"(?<!\w[-–—−]){_words_pattern(START_TOKENS)}"  # not "Pre-start"
+_CLOCK_RANGE_FROM_START_REGEX = _range_regex(_START_PATTERN_STR, CLOCK_PATTERN_STR)
+_SECONDS_RANGE_FROM_START_REGEX = _range_regex(_START_PATTERN_STR, SECONDS_PATTERN_STR)
 
 
 class RangeWarning(str):
@@ -262,6 +256,56 @@ _CLOSING_BRACKET = {"(": ")", "[": "]", "{": "}", "<": ">"}
 # The number of a line in a list: "01.", "1)", "(3)", "#4" (not a year: "2024 - Rok" stays).
 _LIST_NUMBER = re.compile(r"(?:\d{1,3}[.)]?|\(\d{1,3}\)|#\d{1,3})")
 
+# "od 10:00 - 20:00" / "from 10:00 - 20:00": such a word would get into the name of the file.
+# "do" and "to" only at the beginning of the line (or after its number): "How to - 10:00 - 20:00" is a title.
+_WORD_BEFORE_START = re.compile(
+    r"(?:(?<!\w)(?:od|from)|^\W*(?:\d{1,3}[.)]\s*)?(?:do|to))"
+    r"(?:\s+(?:godz\w*|minuty|ok|około|okolo|about))?[\s.:(\[{<\-–—−]*$",
+    re.IGNORECASE,
+)
+# "10:00 - 20:00 do końca" names two ends; "do końca świata" is a title.
+_WORDS_TO_THE_END = re.compile(
+    r"[\s(\[,;\-–—−]*(?:aż\s+)?(?:do|to)\s+(?:the\s+)?(?:końca|konca|koniec|end)\W*$", re.IGNORECASE
+)
+# "10 - 20 min": plain numbers are seconds, so minutes and hours need the form with colons.
+# "10 - 20 M. Kowalski" and "10 - 20 Minuta ciszy" are titles.
+_MINUTES_OR_HOURS = re.compile(
+    r"[\s(\[,;\-–—−]*(?:(?:mins?|minut|minuty|minutes|hrs?|hours|godz|godzin|godziny)(?!\w)|[mh]\W*$)", re.IGNORECASE
+)
+_IN_MINUTES_OR_HOURS = re.compile(
+    r"(?<!\w)(?:mins?|minuty|minutach|minutes|hours|godz|godziny|godzinach)[\s.:(\[]*$", re.IGNORECASE
+)
+
+
+def _is_half_understood(before: str, after: str, from_start: bool, plain_seconds: bool) -> bool:
+    """True when the text around a range says something else than the range would cut."""
+    if _WORD_BEFORE_START.search(before) or _WORDS_TO_THE_END.match(after):
+        return True
+    if not plain_seconds:
+        return False
+    # "Start - 5 pytań" is a title: next to other words only a time with a colon follows "start".
+    if _MINUTES_OR_HOURS.match(after) or _IN_MINUTES_OR_HOURS.search(before):
+        return True
+    return from_start and re.search(r"\w", before + after) is not None
+
+
+_START_WORDS = _words_pattern(START_TOKENS)
+_CLOCK_THEN_COLON = re.compile(
+    rf"((?:{CLOCK_PATTERN_STR}|{_START_WORDS}){RANGE_SEP_PATTERN_STR}\d+(?::\d{{1,2}})+(?:[.,]\d+)?):(?=\s|$)", re.IGNORECASE
+)
+# Plain seconds only at the beginning: "Chapter 1-2: intro" is a title, not one second of sound.
+_SECONDS_THEN_COLON = re.compile(
+    rf"^({SECONDS_PATTERN_STR}{RANGE_SEP_PATTERN_STR}\d+(?:[.,]\d+)?):(?=\s|$)"
+)
+
+
+def _without_colon_after_range(line: str) -> str:
+    """"00:10 - 00:20: Intro": that colon is not a part of the time; colons of the title stay."""
+    without, found = _CLOCK_THEN_COLON.subn(r"\1", line, count=1)
+    if found or _CLOCK_REGEX.search(line):
+        return without
+    return _SECONDS_THEN_COLON.sub(r"\1", line)
+
 
 def _clean_label_text(text: str) -> str | None:
     """Cleans up surrounding delimiter characters from extracted label text."""
@@ -282,30 +326,41 @@ def parse_range_line(
     - The line must hold exactly one range and no other time token; anything else
       (three times, two ranges, a plain-seconds range next to a number in the label)
       is AMBIGUOUS_LINE.
-    - End tokens are whole words only ("end", not "endgame").
+    - Besides times only "start" and "end" (Polish "początek", "koniec") are known, as whole
+      words; "from 00:10 to 00:20" and "from 00:10 - 00:20" are rejected, not guessed, and so
+      is a line whose other words say something else than the range ("10 - 20 min").
     """
     raw_line = line.strip()
     if not raw_line or raw_line.startswith("#"):
         return None, None
+    raw_line = _without_colon_after_range(raw_line)
 
     clock_tokens = _CLOCK_REGEX.findall(raw_line)
     if clock_tokens:
-        time_tokens, range_regex = clock_tokens, _CLOCK_RANGE_REGEX
+        time_tokens, range_regex, from_start_regex = clock_tokens, _CLOCK_RANGE_REGEX, _CLOCK_RANGE_FROM_START_REGEX
     else:
-        time_tokens, range_regex = _SECONDS_REGEX.findall(raw_line), _SECONDS_RANGE_REGEX
+        time_tokens = _SECONDS_REGEX.findall(raw_line)
+        range_regex, from_start_regex = _SECONDS_RANGE_REGEX, _SECONDS_RANGE_FROM_START_REGEX
 
-    matches = list(range_regex.finditer(raw_line))
+    # Times first: in "Start - 00:10 - 00:20" the word is a label.
+    matches = list(range_regex.finditer(raw_line)) or list(from_start_regex.finditer(raw_line))
     if (matches and _has_minus_in_front(raw_line, matches[0].start())) or (
         not matches and _NEGATIVE_END_REGEX.search(raw_line)
     ):
         msg = f"Negative time in line: '{raw_line}'"
         return None, RangeWarning(msg, code=RangeWarningCode.NEGATIVE_TIME)
-    if not matches:
+    if not matches or _is_half_understood(
+        before=raw_line[: matches[0].start()],
+        after=raw_line[matches[0].end() :],
+        from_start=matches[0].group("start").lower() in START_TOKENS,
+        plain_seconds=not clock_tokens and matches[0].group("end") is not None,
+    ):
         msg = f"Cannot parse range from line: '{raw_line}'"
         return None, RangeWarning(msg, code=RangeWarningCode.UNPARSABLE_LINE)
 
     match = matches[0]
-    times_in_range = 2 if match.group("end") is not None else 1
+    starts_at_beginning = match.group("start").lower() in START_TOKENS
+    times_in_range = (not starts_at_beginning) + (match.group("end") is not None)
     if len(matches) > 1 or len(time_tokens) != times_in_range:
         msg = (
             f"Ambiguous line, it can be read as more than one range: '{raw_line}'. "
@@ -344,7 +399,7 @@ def parse_range_line(
         combined_label = label_suffix
 
     try:
-        start_sec = parse_time_to_seconds(start_raw)
+        start_sec = 0.0 if starts_at_beginning else parse_time_to_seconds(start_raw)
     except ValueError as err:
         msg = f"Invalid start time '{start_raw}' in line '{raw_line}': {err}"
         return None, RangeWarning(msg, code=RangeWarningCode.INVALID_START_TIME, params={"raw": start_raw})

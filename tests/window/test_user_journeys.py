@@ -91,7 +91,7 @@ def test_end_to_end_user_journey(make_synthetic_audio: AudioFactory, tmp_path: P
     assert merged_file.name in window.cut_view.lbl_source_name.text()
 
     # Step D: Test PasteRangesDialog with Polish labels and EOF tokens
-    raw_ranges_text = "00:00:01 - 00:00:02 Wprowadzenie\n00:00:03 do końca Konkluzja"
+    raw_ranges_text = "00:00:01 - 00:00:02 Wprowadzenie\n00:00:03 - end Konkluzja"
     paste_dlg = PasteRangesDialog(
         source_path=merged_file,
         total_duration=5.0,

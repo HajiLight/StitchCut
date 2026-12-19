@@ -106,7 +106,7 @@ def test_a_used_list_is_gone_and_a_cleared_one_too(view):
 
 def test_lines_with_errors_wait_for_a_correction(view):
     """The good ranges are used; a refused line stays in the window, so it is corrected, not typed again."""
-    wrong = "00:00:01 - ważne"
+    wrong = "od 00:00:01 do 00:00:02 ważne"
 
     def add(dialog: PasteRangesDialog) -> None:
         dialog.txt_ranges_input.setPlainText(f"00:00:01 - 00:00:02 wstęp\n{wrong}\n# uwaga\n\n00:00:02 - 00:00:03")
