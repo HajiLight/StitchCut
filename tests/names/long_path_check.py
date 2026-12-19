@@ -76,7 +76,7 @@ def main() -> dict:
             output_path=Path(args["output"]),
         )
         view = None
-        queue.add_task(task, run_now=True)
+        task = queue.get_task(queue.add_task(task, run_now=True))  # the queue works on a copy of its own
         pump_until(lambda: task.status in (TaskStatus.COMPLETED, TaskStatus.FAILED) and not queue.has_live_process, 120)
         status = task.error_message or ""
     else:

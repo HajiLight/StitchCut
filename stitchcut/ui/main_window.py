@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
+import re
 import shutil
 
 from PySide6.QtCore import QEvent, QRect, Qt, QTimer
@@ -29,7 +30,7 @@ from PySide6.QtWidgets import (
 from stitchcut.resources import ICON_FILE
 from stitchcut.core.audio_metadata import ffprobe_is_available, set_configured_ffprobe_path
 from stitchcut.core.models import CutMode
-from stitchcut.core.paths import quick_exists, quick_resolve
+from stitchcut.core.paths import is_gone, quick_exists, quick_resolve
 from stitchcut.i18n.catalog import set_application_language
 from stitchcut.services.history_service import HistoryService
 from stitchcut.services.queue_manager import QueueManager
@@ -428,7 +429,7 @@ class MainWindow(QMainWindow):
 
         # Restore Merge view
         if state.merge_view.file_paths:
-            if any(quick_exists(p, if_unknown=True) for p in state.merge_view.file_paths):
+            if not all(is_gone(p) for p in state.merge_view.file_paths):
                 self.merge_view.set_files(state.merge_view.file_paths)
             else:
                 self.merge_view.set_files([])
@@ -444,7 +445,7 @@ class MainWindow(QMainWindow):
             self.merge_view.txt_custom_name.setText(state.merge_view.custom_name)
             self.merge_view._update_preview()
 
-        if state.merge_view.output_dir and quick_exists(state.merge_view.output_dir, if_unknown=True):
+        if state.merge_view.output_dir and not is_gone(state.merge_view.output_dir):
             self.merge_view.txt_output_dir.setText(str(state.merge_view.output_dir))
 
         if state.merge_view.target_format and hasattr(self.merge_view, "combo_target_format"):
@@ -456,7 +457,15 @@ class MainWindow(QMainWindow):
         if state.cut_view.source_path and quick_exists(state.cut_view.source_path, if_unknown=True):
             self.cut_view.set_source(state.cut_view.source_path)
 
-        if state.cut_view.ranges_text:
+        # The range and the label belong to that recording: without it they would pass to the next one.
+        recording_is_missing = state.cut_view.source_path is not None and self.cut_view.get_source() is None
+        recording_is_gone = recording_is_missing and is_gone(state.cut_view.source_path)
+        saved_to_end = state.cut_view.to_end and not recording_is_gone
+        if recording_is_gone:
+            logger.info("The recording of the last session is gone, its range is not restored")
+        elif state.cut_view.range_fields is not None:
+            self.cut_view.restore_range(*state.cut_view.range_fields)
+        elif state.cut_view.ranges_text:
             line = state.cut_view.ranges_text.strip()
             if line:
                 from stitchcut.core.time_utils import format_seconds_to_time, parse_range_list
@@ -464,19 +473,24 @@ class MainWindow(QMainWindow):
                 def field_text(seconds: float) -> str:
                     return format_seconds_to_time(seconds, include_ms=abs(seconds - round(seconds)) >= 0.0005)
 
+                # StitchCut 0.1.2 wrote "start - end label": split at those places, so
+                # that the words and times of a label are never read as a part of the range.
+                saved = re.fullmatch(r"(\S+ - \S+)(?: (.*))?", line)
+                times, label = (saved.group(1), saved.group(2)) if saved else (line, None)
                 # parse_range_list never raises for text: problems come back as warnings.
-                ranges, warnings = parse_range_list(line)
+                ranges, warnings = parse_range_list(times)
                 for w in warnings:
                     logger.warning("Saved cut range could not be fully restored: %s", w)
                 if ranges:
                     r = ranges[0]
-                    self.cut_view.txt_start_time.setText(field_text(r.start_seconds))
-                    if r.end_seconds is not None:
-                        self.cut_view.txt_end_time.setText(field_text(r.end_seconds))
-                    if r.label:
-                        self.cut_view.txt_label.setText(r.label)
-        saved_to_end = state.cut_view.to_end or "end" in state.cut_view.ranges_text.split()
+                    end_text = field_text(r.end_seconds) if r.end_seconds is not None else ""
+                    self.cut_view.restore_range(field_text(r.start_seconds), end_text, label or r.label or "")
+                    saved_to_end = saved_to_end or r.is_to_end
+                elif label:
+                    self.cut_view.txt_label.setText(label)
         self.cut_view.chk_to_end.setChecked(saved_to_end)
+        if recording_is_missing and not recording_is_gone:
+            self.cut_view.wait_for_recording(state.cut_view.source_path)
 
         if state.cut_view.selected_formats:
             self.cut_view._restore_selected_formats(state.cut_view.selected_formats)
@@ -503,7 +517,12 @@ class MainWindow(QMainWindow):
 
         # A cut mode saved by an earlier version is read and left alone: there is one mode now.
 
-        if state.cut_view.output_dir and quick_exists(state.cut_view.output_dir, if_unknown=True):
+        folder_of_gone_recording = recording_is_gone and state.cut_view.output_dir == state.cut_view.source_path.parent
+        if (
+            state.cut_view.output_dir
+            and not folder_of_gone_recording
+            and not is_gone(state.cut_view.output_dir)
+        ):
             self.cut_view.txt_output_dir.setText(str(state.cut_view.output_dir))
 
         # Restore active tab
@@ -569,7 +588,7 @@ class MainWindow(QMainWindow):
         )
 
         cut_state = CutViewState(
-            source_path=self.cut_view.get_source(),
+            source_path=self.cut_view.get_source() or self.cut_view.waiting_recording(),
             ranges_text=ranges_txt,
             selected_template=self.cut_view.combo_cut_template.currentData() or "{source}_{start}-{end}",
             cut_mode=cut_mode,
@@ -577,6 +596,7 @@ class MainWindow(QMainWindow):
             mp3_config=mp3_cfg,
             aac_config=aac_cfg,
             to_end=self.cut_view.chk_to_end.isChecked(),
+            range_fields=(s, canonical(self.cut_view.txt_end_time.text().strip()), lbl),
             output_dir=cut_out,
         )
 

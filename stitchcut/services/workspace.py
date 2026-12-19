@@ -79,6 +79,9 @@ class CutViewState:
     output_dir: Path | None = None
     # "To end of file" was ticked: the end field is then not the end of the range.
     to_end: bool = False
+    # The start, the end and the label exactly as they stood in their fields; None in a file of
+    # StitchCut 0.1.2 or older, which has them only glued together in ranges_text.
+    range_fields: tuple[str, str, str] | None = None
 
 
 @dataclass
@@ -255,6 +258,7 @@ class WorkspaceService:
                 },
                 "output_dir": str(state.cut_view.output_dir) if state.cut_view.output_dir else None,
                 "to_end": state.cut_view.to_end,
+                "range_fields": list(state.cut_view.range_fields) if state.cut_view.range_fields else None,
             },
             "settings": {
                 "language": state.settings.language,
@@ -341,6 +345,9 @@ class WorkspaceService:
         except (ValueError, TypeError):
             aac_config = AACConfig()
 
+        fields_raw = cut_data.get("range_fields")
+        fields_are_good = isinstance(fields_raw, list) and len(fields_raw) == 3 and all(isinstance(f, str) for f in fields_raw)
+
         cut_view = CutViewState(
             source_path=source_path,
             ranges_text=str(cut_data.get("ranges_text", "")),
@@ -351,6 +358,7 @@ class WorkspaceService:
             aac_config=aac_config,
             output_dir=cut_output_dir,
             to_end=cut_data.get("to_end") is True,
+            range_fields=tuple(fields_raw) if fields_are_good else None,
         )
 
         # Settings

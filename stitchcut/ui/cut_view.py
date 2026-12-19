@@ -136,6 +136,7 @@ class CutView(QWidget):
         self.setAcceptDrops(True)
 
         self._source_path: Path | None = None
+        self._waiting_recording: Path | None = None  # see wait_for_recording
         self._source_metadata: MediaMetadata | None = None
         # The sentence for a source that was read but holds NaN or infinite samples.
         self._source_damage_text = ""
@@ -553,6 +554,7 @@ class CutView(QWidget):
         self._reset_completed_state()
         previous = self._source_path
         self._source_path = quick_resolve(path)
+        previous, self._waiting_recording = previous or self._waiting_recording, None
         if previous is not None and previous != self._source_path:
             self._clear_what_belonged_to(previous)
         self._source_metadata = None
@@ -591,6 +593,34 @@ class CutView(QWidget):
         folder = self.txt_output_dir.text().strip()
         if folder and quick_resolve(folder) == previous.parent and quick_exists(self._source_path, if_unknown=True):
             self.txt_output_dir.setText(str(self._source_path.parent))
+
+    def wait_for_recording(self, path: Path) -> None:
+        """The range shown belongs to a recording whose disk or server does not answer now.
+
+        Loading that recording keeps the range, loading another one clears it.
+        """
+        self._waiting_recording = path
+        self._show_no_source()
+
+    def _show_no_source(self) -> None:
+        if self._waiting_recording:
+            text = self.tr("{0} is not available now: its disk or server does not answer.").format(self._waiting_recording.name)
+        else:
+            text = self.tr("No media file selected. Drop a file here or browse.")
+        self.lbl_source_name.setText(text)
+
+    def waiting_recording(self) -> Path | None:
+        return self._waiting_recording
+
+    def restore_range(self, start: str, end: str, label: str) -> None:
+        """Puts back a saved range as the user left it, also one that cannot be cut."""
+        self.txt_start_time.setText(start)
+        self.txt_end_time.setText(end)
+        self.txt_label.setText(label)
+        if self._source_path is not None:
+            # It is the end of the user: 00:01:00, the first text of this field, was taken for
+            # one set by the program and replaced by the length of the recording.
+            self._end_text_set_by_program = ""
 
     @property
     def is_probing_source(self) -> bool:
@@ -631,7 +661,10 @@ class CutView(QWidget):
         self._apply_source_metadata(f"{self.tr('Error')}: {reason}")
 
     def recheck_unreadable_source(self) -> None:
-        """Analyses the source again if it could not be read, e.g. once FFmpeg has been set up."""
+        """Analyses the source again if it could not be read, e.g. once FFmpeg has been set up or its disk is back."""
+        if self._waiting_recording and quick_exists(self._waiting_recording, if_unknown=False):
+            self.set_source(self._waiting_recording)
+            return
         if self._source_path is not None and self._source_metadata is None and not self._source_probe_pending:
             self.set_source(self._source_path)
 
@@ -1417,7 +1450,7 @@ class CutView(QWidget):
         self.btn_choose_source.setToolTip(self.tr("Keyboard shortcut: {0}").format("Ctrl+O"))
         self.btn_cut_now.setToolTip(self.tr("Keyboard shortcut: {0}").format("Ctrl+Enter"))
         if not self._source_path:
-            self.lbl_source_name.setText(self.tr("No media file selected. Drop a file here or browse."))
+            self._show_no_source()
         elif self._source_metadata:
             meta = self._source_metadata
             dur_str = format_end_of_sound(meta.cut_end)

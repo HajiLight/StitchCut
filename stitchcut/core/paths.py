@@ -75,6 +75,14 @@ def quick_exists(path: Path | str, if_unknown: bool) -> bool:
     return answer[0]
 
 
+def is_gone(path: Path | str) -> bool:
+    """True when the disk or the server answers and the file is not there.
+
+    An unplugged disk or a switched off server says nothing about the file: it will be back.
+    """
+    return not quick_exists(path, if_unknown=True) and quick_exists(Path(path).anchor or ".", if_unknown=False)
+
+
 def quick_resolve(path: Path | str) -> Path:
     """resolve() for the window's thread: a network path is made absolute without asking its server."""
     if _network_root(path) is None:

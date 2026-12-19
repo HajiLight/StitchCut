@@ -139,6 +139,7 @@ POLISH_TRANSLATIONS: dict[str, str] = {
     "Open Output Folder": "Otwórz folder wyniku",
     "Open Output File": "Otwórz plik",
     "Open File": "Otwórz plik",
+    "{0} is not available now: its disk or server does not answer.": "{0} jest teraz niedostępny: jego dysk albo serwer nie odpowiada.",
     "Preview:": "Podgląd:",
     "Live Preview:": "Podgląd na żywo:",
     "Target Format:": "Format docelowy:",

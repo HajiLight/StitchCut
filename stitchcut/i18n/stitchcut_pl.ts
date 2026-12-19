@@ -683,6 +683,11 @@
         <source>Your own description of the cut. It becomes a part of the file name.</source>
         <translation>Twój własny opis kawałka. Staje się częścią nazwy pliku.</translation>
     </message>
+    <message>
+        <location filename="../ui/cut_view.py" line="608" />
+        <source>{0} is not available now: its disk or server does not answer.</source>
+        <translation>{0} jest teraz niedostępny: jego dysk albo serwer nie odpowiada.</translation>
+    </message>
 </context>
 <context>
     <name>HistoryView</name>
