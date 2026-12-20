@@ -2,6 +2,24 @@
 
 All notable changes of StitchCut are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.1.3 (2026-12-20)
+
+### Changed
+
+- The name of a cut is now the name of the recording, the time, then the label: `recording_00h01m00s-00h02m30s_Intro.wav`. A cut to the end of the recording has the real time of the end in its name. Other patterns can still be chosen.
+- A range is two times with a dash or a tab between them. `start` and `end` stand for the beginning and the end of the recording (`start - 04:53:25`, `01:05:35 - end`), and a colon right after the range is allowed. The words `from`, `to`, `od` and `do` are no longer read: a line such as `00:10 to 00:20` is marked as wrong.
+- A pasted list comes back when its window is closed without cutting. Lines with errors stay in the window to be corrected.
+- "Open Output Folder" opens the folder with the new file selected.
+- A long list of ranges shows up faster, and its table shows full headers and the end of long file names.
+
+### Fixed
+
+- A new recording in the Cut tab no longer takes over the label, the range and the output folder of the previous one. A folder chosen by hand stays.
+- After a restart, a label with the word `end` or with a time in it no longer changes the saved range.
+- A recording, the files to merge or an output folder on an unplugged disk or a server that does not answer are no longer forgotten at the next start. The recording comes back when you return to the window once the disk is there again.
+- A damaged file that FFmpeg takes for lyrics is refused. Merging put one second of silence in its place.
+- The taskbar shows the StitchCut icon after an update, not an empty one.
+
 ## 0.1.2 (2026-12-07)
 
 ### Changed
