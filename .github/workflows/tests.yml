@@ -1,0 +1,81 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FFMPEG_VERSION: "9.0.2"
+  FFMPEG_SHA256: f0e46253c70dfe902bac915dfb4224f0cf1b7c6eeab9da2ccc9a5581f9a71b13
+
+jobs:
+  tests:
+    name: ${{ matrix.part }}
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: cut
+            paths: tests/cut
+          - part: merge
+            paths: tests/merge
+          - part: files and queue
+            paths: tests/input_files tests/queue
+          - part: window
+            paths: tests/window
+          # Everything else, so that a new folder is never left out.
+          - part: other
+            paths: tests --ignore=tests/cut --ignore=tests/merge --ignore=tests/input_files --ignore=tests/queue --ignore=tests/window
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.9"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Get FFmpeg from the cache
+        id: ffmpeg
+        uses: actions/cache@v6
+        with:
+          path: ffmpeg
+          key: ffmpeg-${{ env.FFMPEG_VERSION }}-${{ env.FFMPEG_SHA256 }}
+
+      - name: Download FFmpeg
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        run: |
+          $name = "ffmpeg-$env:FFMPEG_VERSION-full_build"
+          Invoke-WebRequest "https://github.com/GyanD/codexffmpeg/releases/download/$env:FFMPEG_VERSION/$name.7z" -OutFile ffmpeg.7z
+          if ((Get-FileHash ffmpeg.7z).Hash -ne $env:FFMPEG_SHA256) { throw "ffmpeg.7z has another checksum" }
+          7z e ffmpeg.7z -offmpeg "$name\bin\ffmpeg.exe" "$name\bin\ffprobe.exe"
+          Remove-Item ffmpeg.7z
+
+      - name: Install
+        run: |
+          "$env:GITHUB_WORKSPACE\ffmpeg" >> $env:GITHUB_PATH
+          # The versions of a release (DOCUMENTED_VERSIONS), not the newest ones: the tests check them.
+          $versions = python -c "import sys; sys.path.insert(0, 'tools'); import release_files as r; print(*(f'{n}=={r.DOCUMENTED_VERSIONS[n]}' for n in ('PySide6_Essentials', 'shiboken6', 'platformdirs')))"
+          pip install -e .[dev] $versions.Split(" ")
+
+      # Tests of time limits need a computer that does nothing else; they run before every release.
+      - name: Run the tests
+        run: python tools/run_tests.py ${{ matrix.paths }} -m "not slow and not timing" --durations=15
+
+      - name: Keep the output of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-output-${{ matrix.part }}
+          path: test_wynik.txt

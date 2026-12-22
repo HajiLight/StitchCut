@@ -2,17 +2,18 @@
 
 Before, the window and the .exe had the default icon of Qt and PyInstaller.  The icon is drawn
 for this project in stitchcut/resources/stitchcut_icon.svg; tools/make_icon.py makes the .ico
-from it, so the files in the repository must be exactly what the tool makes.
+from it, so the files in the repository must show exactly what the tool draws.
 """
 
 from __future__ import annotations
 
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QIcon, QImage
 from PySide6.QtSvg import QSvgRenderer
 
 from stitchcut.resources import ICON_FILE, RESOURCES_DIR
@@ -31,12 +32,33 @@ def test_the_window_shows_the_icon_in_every_size_windows_asks_for(tmp_path):
     window.close()
 
 
+def pictures_of(ico: bytes) -> dict[int, bytes]:
+    """The PNG pictures of an ICO file by their size, read through its directory."""
+    count = struct.unpack_from("<HHH", ico)[2]
+    pictures = {}
+    for i in range(count):
+        width, *_, length, offset = struct.unpack_from("<BBBBHHII", ico, 6 + 16 * i)
+        pictures[width or 256] = ico[offset:offset + length]
+    return pictures
+
+
+def assert_same_picture(saved: bytes, drawn: bytes, size: int) -> None:
+    """Equal to one step of 255 in each colour: Qt rounds the edges of a drawing differently on
+    another processor (GitHub's computers: 8 pixels of 16384, one step), so the bytes differ there."""
+    a, b = (QImage.fromData(png).convertToFormat(QImage.Format.Format_RGBA8888) for png in (saved, drawn))
+    assert (a.width(), a.height()) == (b.width(), b.height()) == (size, size)
+    largest = max(abs(x - y) for x, y in zip(bytes(a.constBits()), bytes(b.constBits()), strict=True))
+    assert largest <= 1, f"{size} px: colours differ by up to {largest}"
+
+
 def test_the_icon_files_are_what_the_tool_makes_from_the_source():
     renderer = QSvgRenderer(str(make_icon.SOURCE))
     assert renderer.isValid()
-    expected = make_icon.ico_file([(size, make_icon.render_png(renderer, size)) for size in make_icon.SIZES])
-    assert ICON_FILE.read_bytes() == expected
-    assert (RESOURCES_DIR / "stitchcut_256.png").read_bytes() == make_icon.render_png(renderer, 256)
+    saved = pictures_of(ICON_FILE.read_bytes())
+    assert tuple(saved) == make_icon.SIZES
+    for size, png in saved.items():
+        assert_same_picture(png, make_icon.render_png(renderer, size), size)
+    assert_same_picture((RESOURCES_DIR / "stitchcut_256.png").read_bytes(), make_icon.render_png(renderer, 256), 256)
     assert not QIcon(str(ICON_FILE)).isNull()
 
 

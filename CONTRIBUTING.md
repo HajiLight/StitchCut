@@ -98,7 +98,7 @@ StitchCut/
 python tools/run_tests.py
 ```
 
-This runs the standard suite (about 2800 tests, 20 to 25 minutes on the development computer). It shows pytest's output and writes it to `test_wynik.txt`; the last line of that file is pytest's real exit code, for example `EXIT CODE: 0`. Any arguments are passed to pytest, for example `python tools/run_tests.py tests/cut`.
+This runs the standard suite (about 3000 tests, 20 to 25 minutes on the development computer). It shows pytest's output and writes it to `test_wynik.txt`; the last line of that file is pytest's real exit code, for example `EXIT CODE: 0`. Any arguments are passed to pytest, for example `python tools/run_tests.py tests/cut`.
 
 **Only the exit code says whether a run passed.** The process can crash after the last test has passed, and the summary line cannot show that. In that case the script adds `FAILURE: all tests passed, but the process did not end cleanly.` and exits with a non-zero code itself; Windows crash codes are written readably, for example `EXIT CODE: 3221226505 (0xC0000409)`. Check the code on its own (in PowerShell `$LASTEXITCODE`), not through a pipe such as `| tail`, which replaces it with its own.
 
@@ -108,6 +108,8 @@ Markers (`pyproject.toml`):
 - `timing`: 19 tests that assert a time limit (for example that the window stays responsive while 50 files are added or while a network drive does not answer, or that 300 files are joined quickly). They run in every normal run. Leave them out only when measuring coverage, which makes the code several times slower: `-m "not slow and not timing"`.
 
 `tools/coverage_qt_threads.py` measures coverage, also of code that runs on Qt worker threads.
+
+GitHub runs the suite for every push to `main` and every pull request (`.github/workflows/tests.yml`), on Windows, in five parts at the same time and with the library versions of a release. It leaves out `slow` and `timing`: a shared computer is too small for the first and too uneven for the second, so both run on the development computer before a release.
 
 ### What they check
 
