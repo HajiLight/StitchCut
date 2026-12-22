@@ -1,6 +1,6 @@
 # StitchCut
 
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![Platform: Windows](https://img.shields.io/badge/Platform-Windows-brightgreen.svg) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg) ![Qt: PySide6 6.12](https://img.shields.io/badge/Qt-PySide6%206.12-green.svg)
+[![Tests](https://github.com/HajiLight/StitchCut/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/HajiLight/StitchCut/actions/workflows/tests.yml) ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg) ![Platform: Windows](https://img.shields.io/badge/Platform-Windows-brightgreen.svg) ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg) ![Qt: PySide6 6.12](https://img.shields.io/badge/Qt-PySide6%206.12-green.svg)
 
 [Polska wersja](README.pl.md)
 
@@ -51,7 +51,7 @@ The full list, with measurements, is in [StitchCut in detail](docs/DETAILS.md#kn
 
 ## Development
 
-StitchCut is written in Python with PySide6 (Qt) and runs FFmpeg for all audio work. About 2800 automated tests run the real FFmpeg and compare the sound of the results with the sources.
+StitchCut is written in Python with PySide6 (Qt) and runs FFmpeg for all audio work. About 3000 automated tests run the real FFmpeg and compare the sound of the results with the sources.
 
 To run it from source, with Python 3.11 or newer:
 
