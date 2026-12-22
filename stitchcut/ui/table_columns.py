@@ -6,8 +6,9 @@ from collections.abc import Iterable, Mapping
 
 from PySide6.QtWidgets import QTableWidget
 
-# The item margins of the themes, plus room for the text cursor of the style.
-_CELL_PADDING = 16
+# The item margins of the themes (8 px a side), the margins of the style and the grid line:
+# 23 px measured in both themes (QTableWidget.sizeHintForColumn).
+_CELL_PADDING = 24
 
 
 def fit_columns(table: QTableWidget, words: Mapping[int, Iterable[str]] | None = None) -> None:

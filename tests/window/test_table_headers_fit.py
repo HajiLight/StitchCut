@@ -15,7 +15,7 @@ from stitchcut.core.models import TaskStatus
 from stitchcut.i18n.catalog import set_application_language
 from stitchcut.ui.main_window import MainWindow
 
-CELL_PADDING = 16  # the item margins of the themes
+CELL_PADDING = 23  # the item margins as the tables count them (sizeHintForColumn)
 
 
 def _cut_headers(table: QTableWidget) -> list[str]:

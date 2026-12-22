@@ -7,6 +7,7 @@ and multi-field filtering.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 import json
@@ -125,8 +126,12 @@ class HistoryService:
         status: TaskStatus | None = None,
         task_type: TaskType | None = None,
         search_query: str | None = None,
+        shown_text: Callable[[HistoryEntry], str] = lambda _: "",
     ) -> list[HistoryEntry]:
-        """Filters entries by status, task_type, and substring search."""
+        """Filters entries by status, task_type, and substring search.
+
+        ``shown_text``: what the window writes for an entry besides its stored texts, searched too.
+        """
         results = self._entries
 
         if status is not None:
@@ -137,6 +142,7 @@ class HistoryService:
 
         if search_query and search_query.strip():
             query = search_query.strip().lower()
+            typed_range = query.replace("-", "–")  # keyboards have no such dash
             matched: list[HistoryEntry] = []
             for e in results:
                 # Search in input filenames
@@ -146,7 +152,7 @@ class HistoryService:
                 in_cmd = any(query in c.lower() for c in e.command)
                 in_err = query in e.error_message.lower() if e.error_message else False
 
-                if in_inputs or in_output or in_label or in_cmd or in_err:
+                if in_inputs or in_output or in_label or in_cmd or in_err or typed_range in shown_text(e).lower().replace("-", "–"):
                     matched.append(e)
             results = matched
 

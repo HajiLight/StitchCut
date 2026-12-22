@@ -117,3 +117,12 @@ def test_a_running_cut_is_not_disturbed(window, tmp_path, monkeypatch):
     window.history_view.btn_load_into_cut.click()
     assert len(told) == 1
     assert (_fields(window), window.cut_view.get_source()) == (before, None)
+
+
+@pytest.mark.parametrize("typed", ["00:00:02", "end of file", "00:00:02 – end", "00:00:02 - end", "wywiad"])
+def test_what_the_range_column_shows_can_be_searched(window, tmp_path, typed):
+    _show(window, _entry(tmp_path / "a.wav", TimeRange(2.0, None, is_to_end=True, label="wywiad")))
+    window.history_view.txt_search.setText(typed)
+    assert window.history_view.table_history.rowCount() == 1
+    window.history_view.txt_search.setText("00:00:07")
+    assert window.history_view.table_history.rowCount() == 0

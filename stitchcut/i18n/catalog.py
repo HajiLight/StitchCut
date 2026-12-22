@@ -142,7 +142,7 @@ POLISH_TRANSLATIONS: dict[str, str] = {
     "{0} is not available now: its disk or server does not answer.": "{0} jest teraz niedostępny: jego dysk albo serwer nie odpowiada.",
     "Load into Cut": "Wczytaj do Wycinania",
     "Puts the recording, the range and the label of this cut into the Cut tab, to correct them and cut again.": "Wstawia nagranie, zakres i etykietę tego kawałka do zakładki Wycinanie, żeby je poprawić i wyciąć jeszcze raz.",
-    "The recording of this cut does not exist: {0}": "Nagranie tego kawałka nie istnieje: {0}",
+    "The recording of this cut does not exist or is not available now: {0}": "Nagranie tego kawałka nie istnieje albo jest teraz niedostępne: {0}",
     "A cut is still running. Load this one when it has finished.": "Cięcie jeszcze trwa. Wczytaj ten kawałek, gdy się skończy.",
     "Preview:": "Podgląd:",
     "Live Preview:": "Podgląd na żywo:",

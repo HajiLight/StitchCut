@@ -951,8 +951,8 @@
     </message>
     <message>
         <location filename="../ui/history_view.py" line="280" />
-        <source>The recording of this cut does not exist: {0}</source>
-        <translation>Nagranie tego kawałka nie istnieje: {0}</translation>
+        <source>The recording of this cut does not exist or is not available now: {0}</source>
+        <translation>Nagranie tego kawałka nie istnieje albo jest teraz niedostępne: {0}</translation>
     </message>
     <message>
         <location filename="../ui/history_view.py" line="450" />

@@ -89,6 +89,7 @@ class HistoryView(QWidget):
         self.table_history = QTableWidget(0, 9)
         # Tab leaves the table (arrows move inside it); by default Tab went round its cells for good.
         self.table_history.setTabKeyNavigation(False)
+        self.table_history.setWordWrap(False)  # a long label is cut at a letter, not before a whole word
         self.table_history.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table_history.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table_history.verticalHeader().setVisible(False)
@@ -151,6 +152,15 @@ class HistoryView(QWidget):
             return self._displayed_entries[row]
         return None
 
+    def _range_text(self, entry: HistoryEntry) -> str:
+        """"00:05:00 – 00:05:30 title", as in the Queue."""
+        if not entry.time_range:
+            return entry.label or "-"
+        end = entry.time_range.end_seconds
+        start_s = format_seconds_with_fraction(entry.time_range.start_seconds)
+        end_s = format_seconds_with_fraction(end) if end is not None else self.tr("end of file")
+        return f"{start_s} – {end_s} {entry.label or ''}".strip()
+
     def refresh_history(self) -> None:
         """Filters and reloads history table."""
         status = self.combo_status_filter.currentData()
@@ -161,6 +171,7 @@ class HistoryView(QWidget):
             status=status,
             task_type=task_type,
             search_query=query,
+            shown_text=self._range_text,
         )
 
         selected_row = self.table_history.currentRow()
@@ -196,12 +207,7 @@ class HistoryView(QWidget):
                 self.table_history.setItem(row, 3, src_item)
 
                 # 4: Range / Label
-                label_str = entry.label or "-"
-                if entry.time_range:
-                    end = entry.time_range.end_seconds
-                    start_s = format_seconds_with_fraction(entry.time_range.start_seconds)
-                    end_s = format_seconds_with_fraction(end) if end is not None else self.tr("end of file")
-                    label_str = f"{start_s} – {end_s} {entry.label or ''}".strip()
+                label_str = self._range_text(entry)
                 label_item = QTableWidgetItem(label_str)
                 label_item.setToolTip(label_str)
                 self.table_history.setItem(row, 4, label_item)
@@ -277,7 +283,7 @@ class HistoryView(QWidget):
             QMessageBox.warning(
                 self,
                 self.tr("File Not Found"),
-                self.tr("The recording of this cut does not exist: {0}").format(source),
+                self.tr("The recording of this cut does not exist or is not available now: {0}").format(source),
             )
             return
         self.load_into_cut_requested.emit(entry)
@@ -446,8 +452,9 @@ class HistoryView(QWidget):
         ]
         self.table_history.setHorizontalHeaderLabels(headers)
         fit_columns(self.table_history, {
+            1: ("2000-00-00 00:00:00",),
             2: (self.tr("Merge"), self.tr("Cut")),
-            4: ("00:00:00 – 00:00:00 " + self.tr("Label"),),
+            4: ("00:00:00 – 00:00:00 " + self.tr("Label"), "00:00:00.000 – 00:00:00.000"),
             6: [self._format_status(status) for status in TaskStatus],
         })
         self.refresh_history()
