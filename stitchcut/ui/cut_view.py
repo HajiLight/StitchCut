@@ -612,6 +612,20 @@ class CutView(QWidget):
     def waiting_recording(self) -> Path | None:
         return self._waiting_recording
 
+    def load_cut(self, source: Path, time_range: TimeRange) -> bool:
+        """Shows the recording, range and label of an earlier cut; False while a batch of this tab runs."""
+        if self._batch_active():
+            return False
+        self.set_source(source)
+        end = time_range.end_seconds
+        self.restore_range(
+            format_seconds_with_fraction(time_range.start_seconds),
+            format_seconds_with_fraction(end) if end is not None else "",
+            time_range.label or "",
+        )
+        self.chk_to_end.setChecked(end is None)
+        return True
+
     def restore_range(self, start: str, end: str, label: str) -> None:
         """Puts back a saved range as the user left it, also one that cannot be cut."""
         self.txt_start_time.setText(start)

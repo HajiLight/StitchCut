@@ -32,7 +32,7 @@ from stitchcut.core.audio_metadata import ffprobe_is_available, set_configured_f
 from stitchcut.core.models import CutMode
 from stitchcut.core.paths import is_gone, quick_exists, quick_resolve
 from stitchcut.i18n.catalog import set_application_language
-from stitchcut.services.history_service import HistoryService
+from stitchcut.services.history_service import HistoryEntry, HistoryService
 from stitchcut.services.queue_manager import QueueManager
 from stitchcut.services.workspace import (
     AppSettings,
@@ -312,6 +312,8 @@ class MainWindow(QMainWindow):
         self.merge_view.send_to_cut_requested.connect(self._on_merge_send_to_cut)
         self.merge_view.lossless_plan_hidden.connect(self.settings_view.show_lossless_plan_choice)
 
+        self.history_view.load_into_cut_requested.connect(self._on_history_load_into_cut)
+
         # Settings dynamic reactions
         self.settings_view.language_changed.connect(self._on_language_changed)
         self.settings_view.theme_changed.connect(self._on_theme_changed)
@@ -341,6 +343,19 @@ class MainWindow(QMainWindow):
         self.cut_view.set_source(file_path)
         self.tabs.setCurrentIndex(1)  # Tab 1 is Cut View
         self.status_bar.showMessage(self.tr("Loaded '{0}' into Cut View").format(file_path.name), 3000)
+
+    def _on_history_load_into_cut(self, entry: HistoryEntry) -> None:
+        """Puts a cut of the history back into the Cut tab, to correct it and cut again."""
+        source = entry.input_paths[0]
+        if not self.cut_view.load_cut(source, entry.time_range):
+            QMessageBox.information(
+                self,
+                self.tr("Information"),
+                self.tr("A cut is still running. Load this one when it has finished."),
+            )
+            return
+        self.tabs.setCurrentWidget(self.cut_view)
+        self.status_bar.showMessage(self.tr("Loaded '{0}' into Cut View").format(source.name), 3000)
 
     def _on_language_changed(self, language: str) -> None:
         """Switches runtime language immediately across all open components."""

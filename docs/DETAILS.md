@@ -37,7 +37,7 @@ Every result is checked before it gets its final name.
 ### Queue, history and messages
 
 - Tasks run one after another in the background, with progress read from FFmpeg. The queue can be started, paused, reordered, retried and cancelled.
-- History is saved to disk (`history.json`, up to 1000 tasks), with every attempt of a retried task.
+- History is saved to disk (`history.json`, up to 1000 tasks), with every attempt of a retried task. **Load into Cut** puts the recording, range and label of an earlier cut back into the Cut tab.
 - Free disk space is checked before a task starts.
 - After an error you get one sentence in the language of the program, with the full FFmpeg log behind a button. Unexpected errors are saved to `crash.log`.
 - Polish and English, switched without a restart. Some technical texts, among them FFmpeg's own log, stay in English.

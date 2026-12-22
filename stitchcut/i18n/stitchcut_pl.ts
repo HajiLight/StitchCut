@@ -934,6 +934,31 @@
         <source>[verification: tolerance ({0} / {1} ms)]</source>
         <translation>[weryfikacja: tolerancyjna ({0} / {1} ms)]</translation>
     </message>
+    <message>
+        <location filename="../ui/history_view.py" line="427" />
+        <source>Load into Cut</source>
+        <translation>Wczytaj do Wycinania</translation>
+    </message>
+    <message>
+        <location filename="../ui/history_view.py" line="429" />
+        <source>Puts the recording, the range and the label of this cut into the Cut tab, to correct them and cut again.</source>
+        <translation>Wstawia nagranie, zakres i etykietę tego kawałka do zakładki Wycinanie, żeby je poprawić i wyciąć jeszcze raz.</translation>
+    </message>
+    <message>
+        <location filename="../ui/history_view.py" line="203" />
+        <source>end of file</source>
+        <translation>koniec pliku</translation>
+    </message>
+    <message>
+        <location filename="../ui/history_view.py" line="280" />
+        <source>The recording of this cut does not exist: {0}</source>
+        <translation>Nagranie tego kawałka nie istnieje: {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/history_view.py" line="450" />
+        <source>Label</source>
+        <translation>Etykieta</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -1091,6 +1116,16 @@
         <location filename="../ui/main_window.py" line="254" />
         <source>The history file was damaged, so the history starts empty. The old file is kept as {0}</source>
         <translation>Plik historii był uszkodzony, więc historia zaczyna się od nowa. Stary plik zachowano jako {0}</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_window.py" line="353" />
+        <source>Information</source>
+        <translation>Informacja</translation>
+    </message>
+    <message>
+        <location filename="../ui/main_window.py" line="354" />
+        <source>A cut is still running. Load this one when it has finished.</source>
+        <translation>Cięcie jeszcze trwa. Wczytaj ten kawałek, gdy się skończy.</translation>
     </message>
 </context>
 <context>

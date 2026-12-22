@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QEvent, Qt, Signal
 from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 
 from stitchcut.core.models import TaskStatus, TaskType
 from stitchcut.core.paths import quick_exists
+from stitchcut.core.time_utils import format_seconds_with_fraction
 from stitchcut.i18n.catalog import format_file_count, format_verification_badge, with_visible_ampersand
 from stitchcut.services.history_service import HistoryEntry, HistoryService
 from stitchcut.services.os_utils import open_file_with_default_app, show_in_file_manager
@@ -35,6 +36,8 @@ logger = logging.getLogger(__name__)
 
 class HistoryView(QWidget):
     """View displaying historical execution records, validation outcomes, and FFmpeg logs."""
+
+    load_into_cut_requested = Signal(object)  # the HistoryEntry of a cut, whose recording is there
 
     def __init__(
         self,
@@ -108,10 +111,12 @@ class HistoryView(QWidget):
         self.layout_actions = QHBoxLayout()
         self.layout_actions.addStretch()
 
+        self.btn_load_into_cut = QPushButton("Load into Cut")
         self.btn_open_file = QPushButton("Open File")
         self.btn_open_folder = QPushButton("Open Output Folder")
         self.btn_show_details = QPushButton("Show FFmpeg Command & Log")
 
+        self.layout_actions.addWidget(self.btn_load_into_cut)
         self.layout_actions.addWidget(self.btn_open_file)
         self.layout_actions.addWidget(self.btn_open_folder)
         self.layout_actions.addWidget(self.btn_show_details)
@@ -123,6 +128,7 @@ class HistoryView(QWidget):
         self.combo_type_filter.currentIndexChanged.connect(self.refresh_history)
         self.btn_clear_history.clicked.connect(self._on_clear_history_clicked)
 
+        self.btn_load_into_cut.clicked.connect(self._on_load_into_cut_clicked)
         self.btn_open_file.clicked.connect(self._on_open_file_clicked)
         self.btn_open_folder.clicked.connect(self._on_open_folder_clicked)
         self.btn_show_details.clicked.connect(self._on_show_details_clicked)
@@ -130,7 +136,10 @@ class HistoryView(QWidget):
 
     def _update_buttons_state(self) -> None:
         has_entries = len(self._displayed_entries) > 0
-        has_selection = self._get_selected_entry() is not None
+        selected = self._get_selected_entry()
+        has_selection = selected is not None
+        is_cut = selected is not None and selected.time_range is not None and bool(selected.input_paths)
+        self.btn_load_into_cut.setEnabled(is_cut)
         self.btn_clear_history.setEnabled(has_entries)
         self.btn_open_file.setEnabled(has_selection)
         self.btn_open_folder.setEnabled(has_selection)
@@ -189,9 +198,10 @@ class HistoryView(QWidget):
                 # 4: Range / Label
                 label_str = entry.label or "-"
                 if entry.time_range:
-                    start_s = f"{entry.time_range.start_seconds:.1f}s"
-                    end_s = f"{entry.time_range.end_seconds:.1f}s" if entry.time_range.end_seconds else "EOF"
-                    label_str = f"[{start_s}-{end_s}] {entry.label or ''}".strip()
+                    end = entry.time_range.end_seconds
+                    start_s = format_seconds_with_fraction(entry.time_range.start_seconds)
+                    end_s = format_seconds_with_fraction(end) if end is not None else self.tr("end of file")
+                    label_str = f"{start_s} – {end_s} {entry.label or ''}".strip()
                 label_item = QTableWidgetItem(label_str)
                 label_item.setToolTip(label_str)
                 self.table_history.setItem(row, 4, label_item)
@@ -257,6 +267,20 @@ class HistoryView(QWidget):
         except OPEN_ERRORS as e:
             logger.error("[HistoryView] Failed opening file %s: %s", entry.output_path, e)
             warn_could_not_open(self, entry.output_path, e)
+
+    def _on_load_into_cut_clicked(self) -> None:
+        entry = self._get_selected_entry()
+        if not entry or entry.time_range is None or not entry.input_paths:
+            return
+        source = entry.input_paths[0]
+        if not quick_exists(source, if_unknown=False):
+            QMessageBox.warning(
+                self,
+                self.tr("File Not Found"),
+                self.tr("The recording of this cut does not exist: {0}").format(source),
+            )
+            return
+        self.load_into_cut_requested.emit(entry)
 
     def _on_open_folder_clicked(self) -> None:
         entry = self._get_selected_entry()
@@ -400,6 +424,10 @@ class HistoryView(QWidget):
         self.combo_type_filter.blockSignals(False)
 
         self.btn_clear_history.setText(self.tr("Clear History"))
+        self.btn_load_into_cut.setText(self.tr("Load into Cut"))
+        self.btn_load_into_cut.setToolTip(
+            self.tr("Puts the recording, the range and the label of this cut into the Cut tab, to correct them and cut again.")
+        )
         self.btn_open_file.setText(self.tr("Open File"))
         self.btn_open_folder.setText(self.tr("Open Output Folder"))
         tr_det = self.tr("Show FFmpeg Command & Log")
@@ -419,6 +447,7 @@ class HistoryView(QWidget):
         self.table_history.setHorizontalHeaderLabels(headers)
         fit_columns(self.table_history, {
             2: (self.tr("Merge"), self.tr("Cut")),
+            4: ("00:00:00 – 00:00:00 " + self.tr("Label"),),
             6: [self._format_status(status) for status in TaskStatus],
         })
         self.refresh_history()

@@ -37,7 +37,7 @@ Każdy wynik jest sprawdzany, zanim dostanie swoją ostateczną nazwę.
 ### Kolejka, historia i komunikaty
 
 - Zadania wykonują się po kolei w tle, z postępem odczytywanym z FFmpeg. Kolejkę można uruchomić, wstrzymać, zmienić jej kolejność, ponowić i anulować zadanie.
-- Historia jest zapisywana na dysku (`history.json`, do 1000 zadań), z każdą próbą ponawianego zadania.
+- Historia jest zapisywana na dysku (`history.json`, do 1000 zadań), z każdą próbą ponawianego zadania. **Wczytaj do Wycinania** wstawia nagranie, zakres i etykietę wcześniejszego kawałka z powrotem do zakładki Wycinanie.
 - Przed startem zadania sprawdzane jest wolne miejsce na dysku.
 - Po błędzie dostajesz jedno zdanie w języku programu, a pełny log FFmpeg za przyciskiem. Nieoczekiwane błędy są zapisywane do `crash.log`.
 - Polski i angielski, przełączane bez ponownego uruchomienia. Niektóre teksty techniczne, w tym log samego FFmpeg, zostają po angielsku.
